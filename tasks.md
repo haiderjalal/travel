@@ -242,8 +242,14 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         disappear from owner, public and share-link views, and the service
         exposes `deleteTrip`. Integration tests cover owner delete, other
         users, repeat deletes, share links and anonymous denial. 228 tests pass.
-        NOT done: trip export, the account deletion workflow, and the photo
-        clean-up that goes with them.
+    -   Trip export: `export_own_trips` (migration 0017) returns the caller's
+        live trips as JSON with entries, coordinates and photo references. It
+        runs with the caller's rights, leaves out share tokens and owner IDs,
+        and never includes photo files. The repository validates the document
+        before returning it. Tests cover the owner's data, deleted trips, other
+        users and anonymous denial. 275 tests pass.
+        NOT done: the account deletion workflow and the photo clean-up that goes
+        with it. Not decided: whether export should also include photo files.
 -   [~] T038 Add automated tests proving private trips/media never leak.
     -   Partial: `tests/integration/tripPrivacy.test.ts` checks every visitor
         route for anonymous, other-user and owner callers. Private trips and

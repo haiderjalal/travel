@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { Trip } from "@/lib/trips/trip";
+import type { TripExport } from "@/lib/trips/tripExport";
 import type { TripRepository } from "@/lib/trips/tripRepository";
 import { createTripSchema, updateTripSchema } from "@/lib/validations/trip";
 
@@ -29,6 +30,7 @@ export interface TripService {
   createTrip(ownerId: string, input: unknown): Promise<Trip>;
   updateTrip(tripId: string, input: unknown): Promise<Trip | null>;
   deleteTrip(tripId: string): Promise<boolean>;
+  exportTrips(): Promise<TripExport>;
 }
 
 /**
@@ -60,6 +62,8 @@ export function createTripService(repository: TripRepository): TripService {
     async deleteTrip(tripId) {
       return repository.softDeleteOwnTrip(tripIdOrThrow(tripId));
     },
+
+    exportTrips: () => repository.exportOwnTrips(),
   };
 }
 

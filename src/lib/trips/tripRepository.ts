@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logging/logger";
 import { mapTripRow, tripRowSchema, type Trip } from "@/lib/trips/trip";
+import { tripExportSchema, type TripExport } from "@/lib/trips/tripExport";
 import type { CreateTripInput, UpdateTripInput } from "@/lib/validations/trip";
 
 const TRIP_COLUMNS =
@@ -15,6 +16,7 @@ export interface TripRepository {
   insertTrip(ownerId: string, input: CreateTripInput): Promise<Trip>;
   updateOwnTrip(tripId: string, input: UpdateTripInput): Promise<Trip | null>;
   softDeleteOwnTrip(tripId: string): Promise<boolean>;
+  exportOwnTrips(): Promise<TripExport>;
 }
 
 interface QueryError {
@@ -104,6 +106,17 @@ export function createTripRepository(client: SupabaseClient): TripRepository {
       const { data, error } = await client.rpc("soft_delete_trip", { p_trip_id: tripId });
       if (error) failQuery("softDeleteOwnTrip", error);
       return data === true;
+    },
+
+    async exportOwnTrips() {
+      const { data, error } = await client.rpc("export_own_trips");
+      if (error) failQuery("exportOwnTrips", error);
+      const parsed = tripExportSchema.safeParse(data);
+      if (!parsed.success) {
+        logger.error("Trip export failed validation", { issueCount: parsed.error.issues.length });
+        throw new Error("Unable to export your trips right now.");
+      }
+      return parsed.data;
     },
   };
 }

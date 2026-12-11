@@ -35,6 +35,10 @@ function fakeRepository(): TripRepository & { calls: string[]; lastInsert?: unkn
       repo.lastInsert = { ownerId, input };
       return STORED;
     },
+    async exportOwnTrips() {
+      repo.calls.push("export");
+      return [];
+    },
     async softDeleteOwnTrip(id) {
       repo.calls.push(`delete:${id}`);
       return id === TRIP_ID;
@@ -130,6 +134,12 @@ describe("trip service", () => {
     expect(repo.calls).toEqual([]);
     await expect(service.deleteTrip(TRIP_ID)).resolves.toBe(true);
     expect(repo.calls).toEqual([`delete:${TRIP_ID}`]);
+  });
+
+  it("exports through the repository without extra validation of its own", async () => {
+    const repo = fakeRepository();
+    await expect(createTripService(repo).exportTrips()).resolves.toEqual([]);
+    expect(repo.calls).toEqual(["export"]);
   });
 
   it("lists the trips the repository returns", async () => {

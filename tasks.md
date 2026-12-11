@@ -83,7 +83,13 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         table tests wait for T012.
 -   [ ] T014 Configure Storage buckets and private/public media
     policies.
--   [ ] T015 Add shared rate limiter abstraction and tests.
+-   [~] T015 Add shared rate limiter abstraction and tests.
+    -   Partial: fixed-window `createRateLimiter` over a `RateLimitStore`
+        interface, key builder (user ID first, then normalised IP), and
+        validation of limits and windows. Unit tests cover limits, window reset
+        and key isolation. The shared store (Redis/Upstash) is NOT built: it
+        waits for ADR-0008 approval. The test-only in-memory store must never be
+        used in production.
 -   [x] T016 Add structured logging, request IDs and error monitoring
     hooks.
     -   Result: JSON logger with levels, child bindings and error

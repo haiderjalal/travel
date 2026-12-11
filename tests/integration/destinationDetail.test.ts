@@ -25,7 +25,8 @@ beforeAll(async () => {
     insert into public.destinations (id, region_id, slug, name_en, name_ur, description_en, location, status, published_at) values
       ('${HUNZA_ID}', '00000000-0000-4000-8000-0000000000e1', 'hunza', 'Hunza', 'ہنزہ', 'A valley.', '${POINT}', 'published', now()),
       ('${HIDDEN_ID}', '00000000-0000-4000-8000-0000000000e1', 'hidden-valley', 'Hidden Valley', null, null, '${POINT}', 'draft', null),
-      ('${BARE_ID}', '00000000-0000-4000-8000-0000000000e1', 'bare-peak', 'Bare Peak', null, null, '${POINT}', 'published', now());
+      ('${BARE_ID}', '00000000-0000-4000-8000-0000000000e1', 'bare-peak', 'Bare Peak', null, null, '${POINT}', 'published', now()),
+      ('00000000-0000-4000-8000-0000000000d4', '00000000-0000-4000-8000-0000000000e1', 'old-fort', 'Old Fort', null, null, '${POINT}', 'archived', null);
 
     insert into public.attractions (destination_id, name_en, category, verification_status, opening_hours) values
       ('${HUNZA_ID}', 'Baltit Fort', 'heritage', 'verified', '{"daily":"09:00-17:00"}'),
@@ -87,6 +88,10 @@ describe("published destination detail", () => {
 
   it("returns null for a draft destination, even though its slug is valid", async () => {
     expect(await load("hidden-valley")).toBeNull();
+  });
+
+  it("returns null for an archived destination", async () => {
+    expect(await load("old-fort")).toBeNull();
   });
 
   it("returns null for an unknown slug", async () => {

@@ -91,6 +91,8 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         the role and audit tables have their own RLS suite
         (`tests/integration/roles.rls.test.ts`). The identity tables are
         covered; policies for later tables are still to come.
+        `tests/integration/rlsCoverage.test.ts` fails if any public table has
+        RLS off, and lists every table so a new one must be added on purpose.
 -   [ ] T014 Configure Storage buckets and private/public media
     policies.
 -   [~] T015 Add shared rate limiter abstraction and tests.

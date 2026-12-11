@@ -208,11 +208,14 @@ Complete tasks in order unless a dependency is explicitly satisfied.
     (private/unlisted/public).
     -   Partial: `createTripSchema` and `updateTripSchema` (`src/lib/validations/trip.ts`)
         validate titles, dates and visibility, check date order, and are strict,
-        so the client cannot set the owner or share token. 211 tests pass.
-        NOT done: the CRUD service and repository, and the UI. Ownership and
-        visibility are already enforced by the database (migrations 0013 and
-        0014), so the CRUD layer must use the signed-in user's session, not the
-        service role. That design is to be confirmed before building it.
+        so the client cannot set the owner or share token.
+        Service: `createTripService` validates input and delegates to
+        `createTripRepository`. The repository uses the signed-in user's session
+        client (server only), so Row Level Security decides what each query can
+        see. Owner is set on insert and checked by the database. 220 tests pass.
+        NOT verified: the repository's PostgREST calls, which the unit tests
+        don't exercise. They need a real Supabase test project. NOT done: soft
+        delete (T037), and the editing screens.
 -   [ ] T032 Implement secure photo uploads, validation and signed URLs
     for private media.
 -   [ ] T033 Build trip editor: story, dates, locations, photos and

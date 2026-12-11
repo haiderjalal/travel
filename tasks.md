@@ -225,7 +225,15 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 -   [ ] T035 Build public/shareable journal page with privacy-safe
     metadata.
 -   [ ] T036 Add collaborator permissions and sharing controls.
--   [ ] T037 Add trip export and user deletion workflow.
+-   [~] T037 Add trip export and user deletion workflow.
+    -   Partial: trip soft delete. `soft_delete_trip` (migration 0015) runs as
+        the owner's rights, checks ownership in its WHERE clause, and stamps
+        `deleted_at` on the database clock. Deleted trips and their entries
+        disappear from owner, public and share-link views, and the service
+        exposes `deleteTrip`. Integration tests cover owner delete, other
+        users, repeat deletes, share links and anonymous denial. 228 tests pass.
+        NOT done: trip export, the account deletion workflow, and the photo
+        clean-up that goes with them.
 -   [ ] T038 Add automated tests proving private trips/media never leak.
 
 ## Phase 4 --- Weather and road routing

@@ -147,7 +147,14 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         shape. Attractions are shown whatever their verification status, which
         is returned so the page can label them. This is the assumption from
         T020 still awaiting confirmation. The page and map are NOT built.
--   [ ] T024 Add admin CRUD and publishing workflow for destinations.
+-   [~] T024 Add admin CRUD and publishing workflow for destinations.
+    -   Partial: admin foundation done. Migration 0010 adds `user_has_role`
+        and `record_admin_audit`, both callable only by the service role.
+        `assertAdmin` is the server-side admin check, and `recordAdminAudit`
+        validates entries (flat metadata only) before appending to the
+        append-only audit log. 139 tests pass. NOT built: destination CRUD,
+        the publish/archive workflow and admin screens. Open decision: who may
+        grant the admin role, and therefore how the first admin is created.
 -   [ ] T025 Add image optimization, alt text and licensed-media
     metadata.
 -   [ ] T026 Add destination search tests, responsive tests and RLS

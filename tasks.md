@@ -153,8 +153,8 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         `assertAdmin` is the server-side admin check, and `recordAdminAudit`
         validates entries (flat metadata only) before appending to the
         append-only audit log. 139 tests pass. NOT built: destination CRUD,
-        the publish/archive workflow and admin screens. Open decision: who may
-        grant the admin role, and therefore how the first admin is created.
+        the publish/archive workflow and admin screens. Decided (ADR-0013): the
+        admin role is granted by the owner through SQL only.
 -   [ ] T025 Add image optimization, alt text and licensed-media
     metadata.
 -   [ ] T026 Add destination search tests, responsive tests and RLS

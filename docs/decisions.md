@@ -126,3 +126,20 @@ awaiting owner approval; do not treat as final), **Superseded**.
     executable only by the service role.
   - Tests run the SQL against in-process PostgreSQL, so they do not cover the
     REST layer. A contract test against a real Supabase project is still needed.
+
+## ADR-0013: Admin role is granted by the owner through SQL only
+
+- **Status:** Accepted (chosen by the owner)
+- **Decision:** No application route, admin screen or server function grants or
+  revokes the `admin` role. The owner grants it by running a reviewed SQL
+  statement against the database, for example
+  `update public.user_roles set role = 'admin' where user_id = '<uuid>';`.
+  The statement is run in the Supabase SQL editor or through a migration, never
+  from application code.
+- **Consequences:**
+  - The first admin is created the same way as every later one. No bootstrap
+    endpoint exists that could be abused.
+  - Admins cannot promote other users from the app. Adding delegated admin
+    management later needs a new ADR.
+  - Changes to the role are auditable through the database, and they should be
+    recorded in `admin_audit_logs` by the owner where practical.

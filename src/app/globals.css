@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (semantic colours, light/dark values) are introduced in T006.
+ * Keep components on Tailwind utilities until then.
+ */

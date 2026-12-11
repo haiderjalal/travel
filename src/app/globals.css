@@ -1,6 +1,85 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (semantic colours, light/dark values) are introduced in T006.
- * Keep components on Tailwind utilities until then.
+ * Northern Escape tokens (ADR-0001). Values mirror src/lib/theme/tokens.ts,
+ * which the contrast tests check. Change both together.
+ *
+ * Theme precedence: an explicit data-theme attribute wins; otherwise the
+ * operating-system preference applies.
  */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --background: #eaf2ef;
+  --surface: #ffffff;
+  --text: #172321;
+  --text-muted: #3d5550;
+  --primary: #123b35;
+  --primary-foreground: #eaf2ef;
+  --accent: #e5a84b;
+  --accent-foreground: #172321;
+  --border: #6e8f88;
+  --focus: #123b35;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: #0e1a18;
+  --surface: #172321;
+  --text: #eaf2ef;
+  --text-muted: #b5c9c4;
+  --primary: #4fa99a;
+  --primary-foreground: #0e1a18;
+  --accent: #e5a84b;
+  --accent-foreground: #172321;
+  --border: #5e8179;
+  --focus: #4fa99a;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #0e1a18;
+    --surface: #172321;
+    --text: #eaf2ef;
+    --text-muted: #b5c9c4;
+    --primary: #4fa99a;
+    --primary-foreground: #0e1a18;
+    --accent: #e5a84b;
+    --accent-foreground: #172321;
+    --border: #5e8179;
+    --focus: #4fa99a;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-focus: var(--focus);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

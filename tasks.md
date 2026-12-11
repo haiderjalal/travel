@@ -157,6 +157,12 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         admin role is granted by the owner through SQL only.
 -   [ ] T025 Add image optimization, alt text and licensed-media
     metadata.
+    -   Partial: `destinationMediaInputSchema` requires alt text and a licence,
+        and restricts storage paths to lowercase JPEG, PNG and WebP paths
+        without traversal. `buildPublicMediaUrl` builds the public storage URL.
+        `next.config.ts` allows next/image to optimise images from the Supabase
+        storage host. 160 tests pass. NOT done: uploads and the image component
+        on pages, which wait for the detail page and the admin workflow.
 -   [ ] T026 Add destination search tests, responsive tests and RLS
     tests.
 

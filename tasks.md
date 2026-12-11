@@ -61,14 +61,26 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 
 ## Phase 1 --- Auth, database and security foundation
 
--   [ ] T010 Implement Supabase SSR auth helpers and protected route
+-   [x] T010 Implement Supabase SSR auth helpers and protected route
     patterns.
--   [ ] T011 Create profiles and user settings schema with safe profile
+    -   Result: browser and server Supabase clients (publishable key only),
+        `getCurrentUser()` using `getUser()`, and a `requireUser({ signInPath })`
+        redirect guard. Env validated in `src/lib/env/publicEnv.ts`. No protected
+        page exists yet because there is no sign-in page; add it with the account
+        feature.
+-   [x] T011 Create profiles and user settings schema with safe profile
     update policy.
+    -   Result: `supabase/migrations/0002_profiles.sql` with auto-creation on
+        sign-up, column-limited updates, and no client insert or delete. NOT
+        applied to any project (awaiting owner go-ahead). User settings table
+        deferred until the settings page is designed.
 -   [ ] T012 Create role/permission model; prevent self-promotion; audit
     admin grants.
--   [ ] T013 Enable RLS and write positive/negative RLS tests for
+-   [~] T013 Enable RLS and write positive/negative RLS tests for
     identity tables.
+    -   Partial: 12 profile RLS tests run against the real migrations on
+        in-process PostgreSQL (`tests/integration/profilesRls.test.ts`). Role
+        table tests wait for T012.
 -   [ ] T014 Configure Storage buckets and private/public media
     policies.
 -   [ ] T015 Add shared rate limiter abstraction and tests.

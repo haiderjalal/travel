@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n/locales";
+import type { RouteLimitation } from "@/lib/routing/routeDisplay";
 
 export const FEATURE_KEYS = [
   "explore",
@@ -50,6 +51,7 @@ export interface Dictionary {
   error: { title: string; body: string; retry: string };
   loading: string;
   footer: { note: string };
+  routeLimitations: Record<RouteLimitation, string>;
 }
 
 const en: Dictionary = {
@@ -121,6 +123,12 @@ const en: Dictionary = {
   footer: {
     note: "Travel information is advisory and may be out of date. Check official sources before you travel.",
   },
+  routeLimitations: {
+    "no-live-traffic": "Times do not include live traffic, closures or delays.",
+    "estimate-only": "This is an estimate, not a guaranteed travel time.",
+    "road-conditions-not-checked":
+      "Road conditions, weather and safety are not checked. Check locally before you travel.",
+  },
 };
 
 const ur: Dictionary = {
@@ -191,6 +199,12 @@ const ur: Dictionary = {
   loading: "لوڈ ہو رہا ہے",
   footer: {
     note: "سفری معلومات صرف رہنمائی کے لیے ہیں اور پرانی ہو سکتی ہیں۔ سفر سے پہلے سرکاری ذرائع سے تصدیق کریں۔",
+  },
+  routeLimitations: {
+    "no-live-traffic": "اس تخمینے میں ٹریفک، بندش یا رکاوٹ کی لائیو معلومات شامل نہیں ہیں۔",
+    "estimate-only": "یہ صرف ایک تخمینہ ہے، سفر کے وقت کی ضمانت نہیں۔",
+    "road-conditions-not-checked":
+      "سڑک کی حالت، موسم اور حفاظت کی جانچ نہیں کی گئی۔ سفر سے پہلے مقامی طور پر معلومات حاصل کریں۔",
   },
 };
 

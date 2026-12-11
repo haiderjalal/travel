@@ -105,8 +105,10 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         counter in the Supabase database, so instances share one count. It is an
         choice, approved by the owner, to avoid a new vendor. Upstash/Redis
         is not adopted; it stays available behind the same interface. Integration tests cover counting, window reset, key
-        isolation, input bounds, client denial and the limiter end to end. Not
-        done: removing expired counter rows, which needs a scheduled job.
+        isolation, input bounds, client denial and the limiter end to end.
+        Cleanup: migration 0012 and `deleteExpiredRateLimitCounters` delete
+        expired counters in bounded batches, tested. Not done: scheduling the
+        cleanup, which needs a cron setting and a secret, so it awaits approval.
 -   [x] T016 Add structured logging, request IDs and error monitoring
     hooks.
     -   Result: JSON logger with levels, child bindings and error

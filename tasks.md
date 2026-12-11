@@ -234,7 +234,15 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         users, repeat deletes, share links and anonymous denial. 228 tests pass.
         NOT done: trip export, the account deletion workflow, and the photo
         clean-up that goes with them.
--   [ ] T038 Add automated tests proving private trips/media never leak.
+-   [~] T038 Add automated tests proving private trips/media never leak.
+    -   Partial: `tests/integration/tripPrivacy.test.ts` checks every visitor
+        route for anonymous, other-user and owner callers. Private trips and
+        their entries and coordinates never appear in listings. Photos are
+        refused to anonymous visitors and invisible to other users, and shown to
+        the owner. The share-link document never includes the private trip,
+        photo paths or the owner. Unlisted trips stay out of listings. 240 tests
+        pass. NOT done: the same checks for pages and signed URLs, which are not
+        built yet (T032 and the trip pages).
 
 ## Phase 4 --- Weather and road routing
 

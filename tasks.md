@@ -74,13 +74,23 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         sign-up, column-limited updates, and no client insert or delete. NOT
         applied to any project (awaiting owner go-ahead). User settings table
         deferred until the settings page is designed.
--   [ ] T012 Create role/permission model; prevent self-promotion; audit
+-   [x] T012 Create role/permission model; prevent self-promotion; audit
     admin grants.
+    -   Result: `supabase/migrations/0004_roles_and_audit.sql`. Roles live in
+        `user_roles` (user, provider, admin), separate from profiles. Every new
+        user starts as `user`. Clients can read only their own role and cannot
+        write it. `current_user_has_role()` helper for future policies.
+        `admin_audit_logs` is append-only (update and delete blocked by trigger).
+        NOT applied to any project. Server-side grant function and the
+        `moderator` role are open questions (see the architecture doc's test
+        matrix, which names moderator but the role list does not).
 -   [~] T013 Enable RLS and write positive/negative RLS tests for
     identity tables.
     -   Partial: 12 profile RLS tests run against the real migrations on
-        in-process PostgreSQL (`tests/integration/profilesRls.test.ts`). Role
-        table tests wait for T012.
+        in-process PostgreSQL (`tests/integration/profilesRls.test.ts`), and
+        the role and audit tables have their own RLS suite
+        (`tests/integration/roles.rls.test.ts`). The identity tables are
+        covered; policies for later tables are still to come.
 -   [ ] T014 Configure Storage buckets and private/public media
     policies.
 -   [~] T015 Add shared rate limiter abstraction and tests.

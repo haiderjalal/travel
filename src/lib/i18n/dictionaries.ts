@@ -1,5 +1,21 @@
 import type { Locale } from "@/lib/i18n/locales";
 
+export const FEATURE_KEYS = [
+  "explore",
+  "weather",
+  "routes",
+  "journal",
+  "activities",
+  "partners",
+] as const;
+
+export type FeatureKey = (typeof FEATURE_KEYS)[number];
+
+interface TitledText {
+  title: string;
+  body: string;
+}
+
 /** Every key must exist in every locale; the type enforces this at compile time. */
 export interface Dictionary {
   siteName: string;
@@ -17,7 +33,18 @@ export interface Dictionary {
   home: {
     title: string;
     intro: string;
-    foundationNote: string;
+    features: {
+      heading: string;
+      comingSoon: string;
+      items: Record<FeatureKey, TitledText>;
+    };
+    journalPreview: {
+      heading: string;
+      body: string;
+      demoNote: string;
+      stopLabel: string;
+      mapLabel: string;
+    };
   };
   notFound: { title: string; body: string; backHome: string };
   error: { title: string; body: string; retry: string };
@@ -42,8 +69,43 @@ const en: Dictionary = {
     title: "Discover Pakistan",
     intro:
       "SafarNama helps you discover Pakistan, plan safer journeys and share your travel journal.",
-    foundationNote:
-      "The platform is still being built. Destinations, weather, routes and the travel journal arrive in later milestones.",
+    features: {
+      heading: "What SafarNama will help you do",
+      comingSoon: "Coming soon",
+      items: {
+        explore: {
+          title: "Explore destinations",
+          body: "Browse Pakistan's destinations, attractions and the services around them.",
+        },
+        weather: {
+          title: "Weather and advisories",
+          body: "Forecasts shown with their source and time. They are guidance, not guarantees.",
+        },
+        routes: {
+          title: "Road route planner",
+          body: "Compare shortest and fastest road options, with distance, duration and limitations.",
+        },
+        journal: {
+          title: "Travel journal",
+          body: "Record trips with dated entries, photos and an ordered route on the map.",
+        },
+        activities: {
+          title: "Activities",
+          body: "Create and join local activities with clear capacity and organiser details.",
+        },
+        partners: {
+          title: "Travel partners",
+          body: "Find compatible travellers with your consent, privacy controls and blocking.",
+        },
+      },
+    },
+    journalPreview: {
+      heading: "Travel journal preview",
+      body: "You choose whether each trip is private, unlisted or public. Shared trips show their photos, stories and route.",
+      demoNote: "Sample route for illustration only. It is not a real trip.",
+      stopLabel: "Stop",
+      mapLabel: "Sample route map with four numbered stops",
+    },
   },
   notFound: {
     title: "Page not found",
@@ -78,8 +140,43 @@ const ur: Dictionary = {
     title: "پاکستان دریافت کریں",
     intro:
       "سفرنامہ آپ کو پاکستان کے مقامات دریافت کرنے، محفوظ سفر کی منصوبہ بندی کرنے اور اپنی سفری ڈائری شیئر کرنے میں مدد دیتا ہے۔",
-    foundationNote:
-      "یہ پلیٹ فارم ابھی تعمیر کے مرحلے میں ہے۔ مقامات، موسم، راستے اور سفر کی ڈائری بعد کے مراحل میں شامل ہوں گے۔",
+    features: {
+      heading: "سفرنامہ آپ کے لیے کیا کرے گا",
+      comingSoon: "جلد آ رہا ہے",
+      items: {
+        explore: {
+          title: "مقامات دریافت کریں",
+          body: "پاکستان کے مقامات، دیکھنے کی جگہیں اور ان کے آس پاس کی سہولیات دیکھیں۔",
+        },
+        weather: {
+          title: "موسم اور رہنمائی",
+          body: "موسم کی پیش گوئی ماخذ اور وقت کے ساتھ دکھائی جائے گی۔ یہ ضمانت نہیں، رہنمائی ہے۔",
+        },
+        routes: {
+          title: "سڑک کے راستے کا منصوبہ",
+          body: "مختصر اور تیز ترین سڑک کے راستوں کا موازنہ، فاصلے، وقت اور حدود کے ساتھ۔",
+        },
+        journal: {
+          title: "سفر کی ڈائری",
+          body: "تاریخ وار اندراجات، تصاویر اور نقشے پر ترتیب وار راستے کے ساتھ سفر محفوظ کریں۔",
+        },
+        activities: {
+          title: "سرگرمیاں",
+          body: "مقامی سرگرمیاں بنائیں اور ان میں شامل ہوں، واضح گنجائش اور منتظم کی تفصیلات کے ساتھ۔",
+        },
+        partners: {
+          title: "سفری ساتھی",
+          body: "رضامندی، رازداری کے کنٹرول اور بلاک کی سہولت کے ساتھ ہم سفر تلاش کریں۔",
+        },
+      },
+    },
+    journalPreview: {
+      heading: "سفر کی ڈائری کا نمونہ",
+      body: "آپ طے کرتے ہیں کہ ہر سفر نجی، غیر فہرست شدہ یا عام ہو۔ مشترکہ سفر اپنی تصاویر، کہانیوں اور راستے کے ساتھ دکھائی دیتا ہے۔",
+      demoNote: "یہ صرف وضاحت کے لیے نمونہ راستہ ہے، حقیقی سفر نہیں۔",
+      stopLabel: "پڑاؤ",
+      mapLabel: "چار نمبر والے پڑاؤ کے ساتھ نمونہ راستہ",
+    },
   },
   notFound: {
     title: "صفحہ نہیں ملا",

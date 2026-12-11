@@ -1,0 +1,193 @@
+# SafarNama --- Ordered Implementation Backlog
+
+Status legend: `[ ]` not started, `[x]` complete, `[!]` blocked.
+Complete tasks in order unless a dependency is explicitly satisfied.
+
+## Phase 0 --- Foundation and decisions
+
+-   [x] T000 Inspect repository, framework versions, package manager and
+    existing code. Do not overwrite working code.
+    -   Result: docs-only repository. No `package.json`, no app code, no
+        git repository, no lockfile. Node 26.14.0, npm 11.21.3 and pnpm
+        12.28.0 are installed. npm was chosen as the package manager in T003.
+-   [x] T001 Confirm brand direction (Northern Escape or Safar Pop),
+    project name and domain availability.
+    -   Result: Northern Escape chosen (ADR-0001). Working name "SafarNama".
+        OPEN: domain and trademark availability not yet checked (required
+        before public launch, not before build).
+-   [x] T002 Create architecture decision records for hosting, map
+    tiles, routing, flight data, rate limiting and email.
+    -   Result: `docs/decisions.md` created. Hosting, tiles, routing, flights,
+        rate limiting and email are Proposed and need owner approval.
+-   [x] T003 Initialize/align Next.js App Router + TypeScript strict +
+    Tailwind + lint/typecheck/test scripts.
+    -   Result: Next.js 16.5.1 scaffold with npm. Scripts: dev, build,
+        start, lint, typecheck, test. `npm run lint`, `typecheck`, `test`
+        and `build` all pass.
+-   [x] T004 Add `.env.example`, secret-handling rules and environment
+    validation.
+    -   Result: `.env.example` added (tracked via `.gitignore` exception).
+        Zod validation for `APP_BASE_URL` in `src/lib/env/serverEnv.ts`, with
+        5 passing unit tests. Other variables get validation when first used.
+-   [ ] T005 Add CI for lint, typecheck, unit tests and production
+    build.
+-   [ ] T006 Add app shell, responsive navigation, theme tokens and
+    light/dark mode.
+-   [ ] T007 Add English/Urdu locale routing, RTL foundation and
+    translation dictionaries.
+-   [ ] T008 Configure Supabase local/dev project, migrations and
+    generated database types.
+
+## Phase 1 --- Auth, database and security foundation
+
+-   [ ] T010 Implement Supabase SSR auth helpers and protected route
+    patterns.
+-   [ ] T011 Create profiles and user settings schema with safe profile
+    update policy.
+-   [ ] T012 Create role/permission model; prevent self-promotion; audit
+    admin grants.
+-   [ ] T013 Enable RLS and write positive/negative RLS tests for
+    identity tables.
+-   [ ] T014 Configure Storage buckets and private/public media
+    policies.
+-   [ ] T015 Add shared rate limiter abstraction and tests.
+-   [ ] T016 Add structured logging, request IDs and error monitoring
+    hooks.
+-   [ ] T017 Add idempotency utility/table and concurrency tests.
+
+## Phase 2 --- Destinations and discovery
+
+-   [ ] T020 Create regions, destinations, attractions, tags and media
+    schema.
+-   [ ] T021 Add seed data for a small curated Pakistan destination set
+    with verified source metadata.
+-   [ ] T022 Build destination listing/search/filter pages with
+    pagination.
+-   [ ] T023 Build destination detail page with attractions, contact
+    details and map.
+-   [ ] T024 Add admin CRUD and publishing workflow for destinations.
+-   [ ] T025 Add image optimization, alt text and licensed-media
+    metadata.
+-   [ ] T026 Add destination search tests, responsive tests and RLS
+    tests.
+
+## Phase 3 --- Signature Travel Journal
+
+-   [ ] T030 Create trips, entries, media and collaborator schema.
+-   [ ] T031 Implement trip CRUD and visibility model
+    (private/unlisted/public).
+-   [ ] T032 Implement secure photo uploads, validation and signed URLs
+    for private media.
+-   [ ] T033 Build trip editor: story, dates, locations, photos and
+    entry ordering.
+-   [ ] T034 Build interactive map with ordered pins and connected
+    route.
+-   [ ] T035 Build public/shareable journal page with privacy-safe
+    metadata.
+-   [ ] T036 Add collaborator permissions and sharing controls.
+-   [ ] T037 Add trip export and user deletion workflow.
+-   [ ] T038 Add automated tests proving private trips/media never leak.
+
+## Phase 4 --- Weather and road routing
+
+-   [ ] T040 Build WeatherProvider interface and Open-Meteo adapter.
+-   [ ] T041 Add response validation, caching, timeout, rate limit and
+    attribution.
+-   [ ] T042 Add destination weather cards and forecast detail.
+-   [ ] T043 Build map tile provider configuration and attribution
+    display.
+-   [ ] T044 Build RoutingProvider interface and OSRM/openrouteservice
+    adapter.
+-   [ ] T045 Implement road route preview with shortest/fastest options
+    and alternatives.
+-   [ ] T046 Show distance, duration, route timestamp and limitations
+    (no live traffic unless supplied).
+-   [ ] T047 Add degraded-mode behavior and integration tests.
+-   [ ] T048 Decide and document commercial weather/routing terms before
+    public monetized launch.
+
+## Phase 5 --- Providers, availability and booking requests
+
+-   [ ] T050 Create provider profiles, services, availability rules and
+    exceptions.
+-   [ ] T051 Build provider onboarding and verification workflow.
+-   [ ] T052 Build provider profile pages and reviews.
+-   [ ] T053 Build availability calendar and timezone-safe slot
+    generation.
+-   [ ] T054 Implement booking request lifecycle with idempotency and
+    concurrency-safe slot confirmation.
+-   [ ] T055 Build provider dashboard to accept/decline requests.
+-   [ ] T056 Add notifications and booking audit history.
+-   [ ] T057 Test cross-user isolation and double-booking race
+    conditions.
+
+## Phase 6 --- Activities and travel partners
+
+-   [ ] T060 Create activities and memberships schema.
+-   [ ] T061 Build activity discovery, detail, create and join flows.
+-   [ ] T062 Add capacity limits, cancellation and organizer management.
+-   [ ] T063 Create travel partner posts and request workflow.
+-   [ ] T064 Add privacy settings, block/report and abuse throttling.
+-   [ ] T065 Add safety guidance and clear boundaries around
+    identity/location sharing.
+
+## Phase 7 --- Community and local services
+
+-   [ ] T070 Create forum categories, topics, posts and moderation
+    schema.
+-   [ ] T071 Build community feed, topic detail and reply composer.
+-   [ ] T072 Build report, moderation queue and admin actions.
+-   [ ] T073 Create local places schema for restaurants, fuel, EV and
+    home charging.
+-   [ ] T074 Create jeep/transport provider listings and pricing fields.
+-   [ ] T075 Build map filters, nearby search and stale listing reports.
+-   [ ] T076 Add verification and last-verified timestamp workflow for
+    helplines and emergency contacts.
+
+## Phase 8 --- AI and advanced product features
+
+-   [ ] T080 Build AI provider abstraction and cost/rate budgets.
+-   [ ] T081 Build AI itinerary draft using only approved platform
+    records.
+-   [ ] T082 Add source/freshness display and human approval before
+    saving.
+-   [ ] T083 Add review summarization grounded in review IDs.
+-   [ ] T084 Add photo-to-journal draft with explicit user confirmation
+    of locations/dates.
+-   [ ] T085 Prototype Safar Passport achievements and Offline Trip
+    Pack.
+
+## Phase 9 --- Admin, analytics and production readiness
+
+-   [ ] T090 Build admin dashboard and role-gated sections.
+-   [ ] T091 Add moderation, verification, reports and audit views.
+-   [ ] T092 Add privacy policy/terms/consent and data export/deletion
+    flows.
+-   [ ] T093 Add integration health dashboard and operational alerts.
+-   [ ] T094 Run accessibility, responsive and cross-browser QA.
+-   [ ] T095 Run load tests in stages up to target 10,000 concurrent
+    virtual users; document environment and measured results.
+-   [ ] T096 Tune indexes, caching, image delivery, DB pool and
+    background queues from measurements.
+-   [ ] T097 Configure backups/PITR and perform restore drill.
+-   [ ] T098 Security review: RLS, storage, auth, rate limits, SSRF,
+    XSS, CSRF, uploads, admin and abuse.
+-   [ ] T099 Production release checklist and rollback plan.
+
+## Per-task completion checklist
+
+-   [ ] Acceptance criteria met
+-   [ ] Migrations committed and reproducible
+-   [ ] Authorization and RLS tested
+-   [ ] Input validation and rate limiting included where relevant
+-   [ ] Unit/integration/E2E tests added as appropriate
+-   [ ] Lint, typecheck, tests and build pass
+-   [ ] Mobile, desktop, dark mode and Urdu RTL checked
+-   [ ] Docs and this backlog updated
+-   [ ] Known limitations documented
+
+## Agent instruction
+
+Work on the lowest-numbered unchecked task whose dependencies are
+complete. Do not silently skip ahead. If blocked, explain the blocker
+and continue only with independent tasks after recording the dependency.

@@ -204,8 +204,18 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         only by `get_shared_trip` with their token. Private trips stay owner-only.
         NOT done: collaborators (T036), and photos on public trips, which need
         signed URLs (T032).
--   [ ] T031 Implement trip CRUD and visibility model
+-   [~] T031 Implement trip CRUD and visibility model
     (private/unlisted/public).
+    -   Partial: `createTripSchema` and `updateTripSchema` (`src/lib/validations/trip.ts`)
+        validate titles, dates and visibility, check date order, and are strict,
+        so the client cannot set the owner or share token.
+        Service: `createTripService` validates input and delegates to
+        `createTripRepository`. The repository uses the signed-in user's session
+        client (server only), so Row Level Security decides what each query can
+        see. Owner is set on insert and checked by the database. 220 tests pass.
+        NOT verified: the repository's PostgREST calls, which the unit tests
+        don't exercise. They need a real Supabase test project. NOT done: soft
+        delete (T037), and the editing screens.
 -   [ ] T032 Implement secure photo uploads, validation and signed URLs
     for private media.
 -   [ ] T033 Build trip editor: story, dates, locations, photos and

@@ -14,6 +14,7 @@ export interface TripRepository {
   getOwnTrip(tripId: string): Promise<Trip | null>;
   insertTrip(ownerId: string, input: CreateTripInput): Promise<Trip>;
   updateOwnTrip(tripId: string, input: UpdateTripInput): Promise<Trip | null>;
+  softDeleteOwnTrip(tripId: string): Promise<boolean>;
 }
 
 interface QueryError {
@@ -97,6 +98,12 @@ export function createTripRepository(client: SupabaseClient): TripRepository {
         .maybeSingle();
       if (error) failQuery("updateOwnTrip", error);
       return data === null ? null : parseRow(data);
+    },
+
+    async softDeleteOwnTrip(tripId) {
+      const { data, error } = await client.rpc("soft_delete_trip", { p_trip_id: tripId });
+      if (error) failQuery("softDeleteOwnTrip", error);
+      return data === true;
     },
   };
 }

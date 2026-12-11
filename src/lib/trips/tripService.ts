@@ -28,6 +28,7 @@ export interface TripService {
   getTrip(tripId: string): Promise<Trip | null>;
   createTrip(ownerId: string, input: unknown): Promise<Trip>;
   updateTrip(tripId: string, input: unknown): Promise<Trip | null>;
+  deleteTrip(tripId: string): Promise<boolean>;
 }
 
 /**
@@ -54,6 +55,10 @@ export function createTripService(repository: TripRepository): TripService {
       const parsed = updateTripSchema.safeParse(input);
       if (!parsed.success) throw toValidationError(parsed.error);
       return repository.updateOwnTrip(parsedId, parsed.data);
+    },
+
+    async deleteTrip(tripId) {
+      return repository.softDeleteOwnTrip(tripIdOrThrow(tripId));
     },
   };
 }

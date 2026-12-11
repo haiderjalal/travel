@@ -69,8 +69,14 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 -   [ ] T014 Configure Storage buckets and private/public media
     policies.
 -   [ ] T015 Add shared rate limiter abstraction and tests.
--   [ ] T016 Add structured logging, request IDs and error monitoring
+-   [x] T016 Add structured logging, request IDs and error monitoring
     hooks.
+    -   Result: JSON logger with levels, child bindings and error
+        serialisation without stack traces; redacts credential and personal
+        data fields; `resolveRequestId` accepts only well-formed incoming IDs;
+        `setErrorReporter` hook (default logs nothing; vendor not chosen).
+        Covered by unit tests. Log-level configuration waits for an approved
+        env variable.
 -   [ ] T017 Add idempotency utility/table and concurrency tests.
 
 ## Phase 2 --- Destinations and discovery

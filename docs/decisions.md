@@ -77,6 +77,10 @@ awaiting owner approval; do not treat as final), **Superseded**.
   `RateLimiter` interface. In-memory counters are not used because serverless
   instances do not share memory.
 - **Decision needed:** Before T015.
+- **Owner decision:** Keep the Postgres-backed shared store (migration 0011,
+  `increment_rate_limit_counter`). No new vendor is added. Upstash/Redis is not
+  adopted; it remains an option behind the `RateLimitStore` interface if traffic
+  outgrows the database. Expired counter rows still need a scheduled cleanup job.
 
 ## ADR-0009: Email
 

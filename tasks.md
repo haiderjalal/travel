@@ -99,9 +99,14 @@ Complete tasks in order unless a dependency is explicitly satisfied.
     -   Partial: fixed-window `createRateLimiter` over a `RateLimitStore`
         interface, key builder (user ID first, then normalised IP), and
         validation of limits and windows. Unit tests cover limits, window reset
-        and key isolation. The shared store (Redis/Upstash) is NOT built: it
-        waits for ADR-0008 approval. The test-only in-memory store must never be
-        used in production.
+        and key isolation. The test-only in-memory store must never be used in
+        production.
+        Shared store: `createRpcRateLimitStore` uses migration 0011, an atomic
+        counter in the Supabase database, so instances share one count. It is an
+        choice, approved by the owner, to avoid a new vendor. Upstash/Redis
+        is not adopted; it stays available behind the same interface. Integration tests cover counting, window reset, key
+        isolation, input bounds, client denial and the limiter end to end. Not
+        done: removing expired counter rows, which needs a scheduled job.
 -   [x] T016 Add structured logging, request IDs and error monitoring
     hooks.
     -   Result: JSON logger with levels, child bindings and error

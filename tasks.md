@@ -125,8 +125,16 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         returned so the UI can label it).
 -   [ ] T021 Add seed data for a small curated Pakistan destination set
     with verified source metadata.
--   [ ] T022 Build destination listing/search/filter pages with
+-   [~] T022 Build destination listing/search/filter pages with
     pagination.
+    -   Partial: data layer done. `destinationListQuerySchema` bounds the
+        page size (max 48) and validates the region slug and search text.
+        `createDestinationRepository.listPublished` returns published
+        destinations only, with search (LIKE wildcards escaped), region filter,
+        name ordering and pagination. 118 tests pass, including PostgreSQL tests
+        for visibility, pagination, filters and literal `%` search. The pages
+        themselves are NOT built: they need the server database connection,
+        which is still undecided.
 -   [ ] T023 Build destination detail page with attractions, contact
     details and map.
 -   [ ] T024 Add admin CRUD and publishing workflow for destinations.

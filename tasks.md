@@ -285,8 +285,16 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 -   [ ] T042 Add destination weather cards and forecast detail.
 -   [ ] T043 Build map tile provider configuration and attribution
     display.
--   [ ] T044 Build RoutingProvider interface and OSRM/openrouteservice
+-   [~] T044 Build RoutingProvider interface and OSRM/openrouteservice
     adapter.
+    -   Done: `RoutingProvider` interface and `createOsrmAdapter`. The base URL
+        is a required https setting, with no default, because the public demo
+        server is not for production. Coordinates are validated; requests time
+        out after 5 s; the response must be an "Ok" code with a valid line.
+        Every failure becomes `RoutingUnavailableError`. 293 tests pass.
+    -   NOT done: the openrouteservice adapter, and the choice of which routing
+        service to run in production. That needs your decision (see the routing
+        policy notes in T048).
 -   [ ] T045 Implement road route preview with shortest/fastest options
     and alternatives.
 -   [ ] T046 Show distance, duration, route timestamp and limitations

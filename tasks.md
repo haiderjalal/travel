@@ -74,24 +74,32 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         sign-up, column-limited updates, and no client insert or delete. NOT
         applied to any project (awaiting owner go-ahead). User settings table
         deferred until the settings page is designed.
--   [ ] T012 Create role/permission model; prevent self-promotion; audit
+-   [x] T012 Create role/permission model; prevent self-promotion; audit
     admin grants.
+    -   Result: `supabase/migrations/0004_roles_and_audit.sql`. Roles live in
+        `user_roles` (user, provider, admin), separate from profiles. Every new
+        user starts as `user`. Clients can read only their own role and cannot
+        write it. `current_user_has_role()` helper for future policies.
+        `admin_audit_logs` is append-only (update and delete blocked by trigger).
+        NOT applied to any project. Server-side grant function and the
+        `moderator` role are open questions (see the architecture doc's test
+        matrix, which names moderator but the role list does not).
 -   [~] T013 Enable RLS and write positive/negative RLS tests for
     identity tables.
     -   Partial: 12 profile RLS tests run against the real migrations on
-        in-process PostgreSQL (`tests/integration/profilesRls.test.ts`). Role
-        table tests wait for T012.
--   [x] T014 Configure Storage buckets and private/public media
+        in-process PostgreSQL (`tests/integration/profilesRls.test.ts`), and
+        the role and audit tables have their own RLS suite
+        (`tests/integration/roles.rls.test.ts`). The identity tables are
+        covered; policies for later tables are still to come.
+-   [ ] T014 Configure Storage buckets and private/public media
     policies.
-    -   Result: `supabase/migrations/0005_storage_buckets.sql` creates
-        `public-media` (public read for anyone) and `private-media` (no client
-        policy, so served only through signed URLs). Both buckets cap files at
-        5 MB and allow JPEG, PNG and WebP. Uploads go through server code only;
-        clients get no write policy. `validateImageUpload` checks size, and it
-        identifies the real type from the file signature, so a renamed file is
-        rejected. Assumption: the 5 MB limit and three image types are my
-        defaults, not confirmed requirements. NOT applied to any project.
--   [ ] T015 Add shared rate limiter abstraction and tests.
+-   [~] T015 Add shared rate limiter abstraction and tests.
+    -   Partial: fixed-window `createRateLimiter` over a `RateLimitStore`
+        interface, key builder (user ID first, then normalised IP), and
+        validation of limits and windows. Unit tests cover limits, window reset
+        and key isolation. The shared store (Redis/Upstash) is NOT built: it
+        waits for ADR-0008 approval. The test-only in-memory store must never be
+        used in production.
 -   [x] T016 Add structured logging, request IDs and error monitoring
     hooks.
     -   Result: JSON logger with levels, child bindings and error
@@ -104,8 +112,17 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 
 ## Phase 2 --- Destinations and discovery
 
--   [ ] T020 Create regions, destinations, attractions, tags and media
+-   [x] T020 Create regions, destinations, attractions, tags and media
     schema.
+    -   Result: `supabase/migrations/0006_destinations.sql`. PostGIS locations
+        with GiST indexes; destinations have draft, published and archived status,
+        and a published destination must have a publish time. Every image needs
+        alt text and a licence. Public visitors see only published destinations
+        and their attractions, media and tags. Clients cannot write. Tested
+        on in-process PostgreSQL. NOT applied to any project. Assumptions to
+        confirm: region types (country, province, district, area), and attractions
+        are shown publicly whatever their verification status (the status is
+        returned so the UI can label it).
 -   [ ] T021 Add seed data for a small curated Pakistan destination set
     with verified source metadata.
 -   [ ] T022 Build destination listing/search/filter pages with

@@ -29,14 +29,29 @@ Complete tasks in order unless a dependency is explicitly satisfied.
     -   Result: `.env.example` added (tracked via `.gitignore` exception).
         Zod validation for `APP_BASE_URL` in `src/lib/env/serverEnv.ts`, with
         5 passing unit tests. Other variables get validation when first used.
--   [ ] T005 Add CI for lint, typecheck, unit tests and production
+-   [x] T005 Add CI for lint, typecheck, unit tests and production
     build.
--   [ ] T006 Add app shell, responsive navigation, theme tokens and
+    -   Result: `.github/workflows/ci.yml` runs `npm ci`, lint, typecheck,
+        test and build on pull requests and pushes to main. Not yet run on
+        GitHub; first run verifies it.
+-   [x] T006 Add app shell, responsive navigation, theme tokens and
     light/dark mode.
--   [ ] T007 Add English/Urdu locale routing, RTL foundation and
+    -   Result: header with mobile `<details>` menu (works without JS),
+        footer, Northern Escape tokens for light and dark, theme toggle that
+        remembers the choice and avoids a flash on load. Contrast of every
+        token pair is tested (WCAG AA). Checked in a desktop browser only;
+        390px and 768px widths are not yet checked.
+-   [x] T007 Add English/Urdu locale routing, RTL foundation and
     translation dictionaries.
+    -   Result: `/en` and `/ur` routes; `/` redirects to `/en`; unknown
+        locales return 404. Urdu sets `dir="rtl"`. Dictionaries are typed,
+        and a test enforces identical keys in both languages. Browser
+        language detection is not yet implemented.
 -   [ ] T008 Configure Supabase local/dev project, migrations and
     generated database types.
+    -   Partial: `supabase/migrations/0001_baseline.sql` (PostGIS and
+        updated_at trigger) and `supabase/seed.sql` written. NOT yet applied:
+        needs the Supabase project. Config and generated types pending.
 
 ## Phase 1 --- Auth, database and security foundation
 

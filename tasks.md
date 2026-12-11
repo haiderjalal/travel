@@ -295,8 +295,15 @@ Complete tasks in order unless a dependency is explicitly satisfied.
     -   NOT done: the openrouteservice adapter, and the choice of which routing
         service to run in production. That needs your decision (see the routing
         policy notes in T048).
--   [ ] T045 Implement road route preview with shortest/fastest options
+-   [~] T045 Implement road route preview with shortest/fastest options
     and alternatives.
+    -   Done: the routing interface returns every route the service offers
+        (`getRoutes`), and the OSRM adapter asks for alternatives. `selectRouteOptions`
+        picks the shortest and fastest routes with defined tie-breaks, and it
+        never reorders its input. 299 tests pass.
+    -   NOT done: the preview screen, and the route-selection API route. Both
+        depend on the destination pages (T022/T023) and on the routing service
+        decision (T044).
 -   [ ] T046 Show distance, duration, route timestamp and limitations
     (no live traffic unless supplied).
 -   [ ] T047 Add degraded-mode behavior and integration tests.

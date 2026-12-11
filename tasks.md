@@ -103,9 +103,8 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         production.
         Shared store: `createRpcRateLimitStore` uses migration 0011, an atomic
         counter in the Supabase database, so instances share one count. It is an
-        interim choice that avoids a new vendor. Upstash/Redis (ADR-0008's
-        recommendation) remains open and would replace it behind the same
-        interface. Integration tests cover counting, window reset, key
+        choice, approved by the owner, to avoid a new vendor. Upstash/Redis
+        is not adopted; it stays available behind the same interface. Integration tests cover counting, window reset, key
         isolation, input bounds, client denial and the limiter end to end. Not
         done: removing expired counter rows, which needs a scheduled job.
 -   [x] T016 Add structured logging, request IDs and error monitoring

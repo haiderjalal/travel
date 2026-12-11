@@ -107,3 +107,21 @@ awaiting owner approval; do not treat as final), **Superseded**.
   without a network connection. Real Supabase behaviour should still be confirmed
   once the project is applied.
 - **Decision needed:** Before the migration is applied to a Supabase project.
+
+## ADR-0012: Server database access uses the service-role key
+
+- **Status:** Accepted (chosen by the owner)
+- **Decision:** Trusted server code connects to Supabase with the service-role
+  key, read through `getServiceRoleEnv()` and used only from
+  `src/lib/supabase/adminClient.ts`. The key is never prefixed `NEXT_PUBLIC_`.
+- **Consequences:**
+  - The service role bypasses row-level security, so every server query must
+    enforce its own access rules. Keep the policies in the migrations anyway,
+    since they still protect any client that uses the publishable key.
+  - The key works through Supabase's REST API, not raw SQL. Repositories that
+    use raw SQL (the idempotency store and the destination listing) must be
+    rewritten for the REST client, and any atomic step, such as claiming an
+    idempotency key, needs a Postgres function called over RPC. Those rewrites
+    are still to do.
+  - Tests run the SQL against in-process PostgreSQL, so they do not cover the
+    REST layer. A contract test against a real Supabase project is still needed.

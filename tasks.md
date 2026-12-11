@@ -163,8 +163,13 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         `next.config.ts` allows next/image to optimise images from the Supabase
         storage host. 160 tests pass. NOT done: uploads and the image component
         on pages, which wait for the detail page and the admin workflow.
--   [ ] T026 Add destination search tests, responsive tests and RLS
+-   [~] T026 Add destination search tests, responsive tests and RLS
     tests.
+    -   Partial: integration tests cover search by English and Urdu name,
+        literal `%` search, region filter, unknown region, pagination totals,
+        and that drafts and archived destinations never appear in listing or
+        detail. Clients are denied the listing and detail functions. 165 tests
+        pass. NOT done: responsive and browser tests, which need the pages.
 
 ## Phase 3 --- Signature Travel Journal
 

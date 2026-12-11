@@ -29,6 +29,7 @@ beforeAll(async () => {
     ["fairy-meadows", "Fairy Meadows", "gilgit-baltistan", "published"],
     ["hidden-valley", "Hidden Valley", "gilgit-baltistan", "draft"],
     ["discount-100", "100% Discount Peak", "punjab", "published"],
+    ["old-fort", "Old Fort", "punjab", "archived"],
   ] as const;
   for (const [slug, name, region, status] of names) {
     await db.query(
@@ -103,5 +104,34 @@ describe("destination listing functions are server-only", () => {
       .catch((error: Error) => error.message);
 
     expect(outcome).toMatch(/permission denied/);
+  });
+});
+
+describe("destination search edge cases", () => {
+  it("never lists archived destinations, even when they match the search", async () => {
+    const result = await repository().listPublished(destinationListQuerySchema.parse({ q: "Old Fort" }));
+    expect(result.items).toEqual([]);
+  });
+
+  it("finds a destination by its Urdu name", async () => {
+    await db.exec("update public.destinations set name_ur = 'ہنزہ' where slug = 'hunza'");
+    const result = await repository().listPublished(destinationListQuerySchema.parse({ q: "ہنزہ" }));
+    expect(result.items.map((item) => item.slug)).toEqual(["hunza"]);
+  });
+
+  it("returns an empty result, not an error, for an unknown region", async () => {
+    const result = await repository().listPublished(destinationListQuerySchema.parse({ region: "no-such-region" }));
+    expect(result.items).toEqual([]);
+    expect(result.total).toBe(0);
+    expect(result.hasNextPage).toBe(false);
+  });
+
+  it("counts results across pages consistently with the filter", async () => {
+    const result = await repository().listPublished(
+      destinationListQuerySchema.parse({ region: "gilgit-baltistan", pageSize: "2", page: "2" }),
+    );
+    expect(result.total).toBe(3);
+    expect(result.items).toHaveLength(1);
+    expect(result.hasNextPage).toBe(false);
   });
 });

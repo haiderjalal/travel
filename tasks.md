@@ -199,8 +199,11 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         index) and `trip_media` (alt text required, stored in private media).
         Owner-only RLS: other users and anonymous visitors see nothing, including
         entry locations, and no one can hand a trip to another user. 190 tests
-        pass. NOT done: collaborators (T036) and public or unlisted reads, which
-        wait for the owner's decision on exact versus coarsened locations.
+        pass. Public access (migration 0014): public trips are readable by anyone
+        with exact coordinates, as the owner decided. Unlisted trips are served
+        only by `get_shared_trip` with their token. Private trips stay owner-only.
+        NOT done: collaborators (T036), and photos on public trips, which need
+        signed URLs (T032).
 -   [ ] T031 Implement trip CRUD and visibility model
     (private/unlisted/public).
 -   [ ] T032 Implement secure photo uploads, validation and signed URLs

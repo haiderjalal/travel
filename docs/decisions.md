@@ -94,3 +94,16 @@ awaiting owner approval; do not treat as final), **Superseded**.
   non-commercial, so a commercial plan or self-hosting is required before a
   monetized launch.
 - **Decision needed:** Before T048.
+
+## ADR-0011: Supabase authentication and identity tests
+
+- **Status:** Proposed
+- **Recommendation:** Use `@supabase/ssr` with `getUser()` (not `getSession()`)
+  for server-side session checks, and the publishable key only in browser code.
+  Profiles are created by a `security definer` trigger on `auth.users`; clients
+  get no insert or delete rights and may update only safe columns. Roles stay in
+  a separate table (T012). RLS policies are tested against an in-process
+  PostgreSQL with PostGIS (`@electric-sql/pglite`), which runs the real migrations
+  without a network connection. Real Supabase behaviour should still be confirmed
+  once the project is applied.
+- **Decision needed:** Before the migration is applied to a Supabase project.

@@ -53,33 +53,62 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 -   [ ] T008 Configure Supabase local/dev project, migrations and
     generated database types.
     -   Partial: `supabase/migrations/0001_baseline.sql` (PostGIS and
-        updated_at trigger) and `supabase/seed.sql` written. NOT yet applied:
-        needs the Supabase project. Config and generated types pending.
+        updated_at trigger) and `supabase/seed.sql` written. Supabase CLI
+        config created (`supabase/config.jsonc`). The baseline migration was
+        run on embedded PostgreSQL with PostGIS 3.7 and the trigger works. NOT
+        yet applied to the Supabase project (awaiting owner go-ahead). Generated
+        types pending the project.
 
 ## Phase 1 --- Auth, database and security foundation
 
--   [ ] T010 Implement Supabase SSR auth helpers and protected route
+-   [x] T010 Implement Supabase SSR auth helpers and protected route
     patterns.
--   [ ] T011 Create profiles and user settings schema with safe profile
+    -   Result: browser and server Supabase clients (publishable key only),
+        `getCurrentUser()` using `getUser()`, and a `requireUser({ signInPath })`
+        redirect guard. Env validated in `src/lib/env/publicEnv.ts`. No protected
+        page exists yet because there is no sign-in page; add it with the account
+        feature.
+-   [x] T011 Create profiles and user settings schema with safe profile
     update policy.
--   [ ] T012 Create role/permission model; prevent self-promotion; audit
+    -   Result: `supabase/migrations/0002_profiles.sql` with auto-creation on
+        sign-up, column-limited updates, and no client insert or delete. NOT
+        applied to any project (awaiting owner go-ahead). User settings table
+        deferred until the settings page is designed.
+-   [x] T012 Create role/permission model; prevent self-promotion; audit
     admin grants.
--   [ ] T013 Enable RLS and write positive/negative RLS tests for
+    -   Result: `supabase/migrations/0004_roles_and_audit.sql`. Roles live in
+        `user_roles` (user, provider, admin), separate from profiles. Every new
+        user starts as `user`. Clients can read only their own role and cannot
+        write it. `current_user_has_role()` helper for future policies.
+        `admin_audit_logs` is append-only (update and delete blocked by trigger).
+        NOT applied to any project. Server-side grant function and the
+        `moderator` role are open questions (see the architecture doc's test
+        matrix, which names moderator but the role list does not).
+-   [~] T013 Enable RLS and write positive/negative RLS tests for
     identity tables.
+    -   Partial: 12 profile RLS tests run against the real migrations on
+        in-process PostgreSQL (`tests/integration/profilesRls.test.ts`), and
+        the role and audit tables have their own RLS suite
+        (`tests/integration/roles.rls.test.ts`). The identity tables are
+        covered; policies for later tables are still to come.
 -   [ ] T014 Configure Storage buckets and private/public media
     policies.
--   [ ] T015 Add shared rate limiter abstraction and tests.
--   [ ] T016 Add structured logging, request IDs and error monitoring
+-   [~] T015 Add shared rate limiter abstraction and tests.
+    -   Partial: fixed-window `createRateLimiter` over a `RateLimitStore`
+        interface, key builder (user ID first, then normalised IP), and
+        validation of limits and windows. Unit tests cover limits, window reset
+        and key isolation. The shared store (Redis/Upstash) is NOT built: it
+        waits for ADR-0008 approval. The test-only in-memory store must never be
+        used in production.
+-   [x] T016 Add structured logging, request IDs and error monitoring
     hooks.
--   [x] T017 Add idempotency utility/table and concurrency tests.
-    -   Result: `supabase/migrations/0003_idempotency.sql` (server-only, RLS,
-        no client grants; unique on user and key, with nulls not distinct for
-        anonymous requests). `runIdempotent` runs a handler at most once per
-        key, replays the stored response, rejects a reused key with a different
-        payload, and releases the claim if the handler fails. Ten racing
-        requests run the handler once in the test. NOT applied to any project.
-        Connecting the server to the database waits for the server-connection
-        decision (service-role key vs direct connection).
+    -   Result: JSON logger with levels, child bindings and error
+        serialisation without stack traces; redacts credential and personal
+        data fields; `resolveRequestId` accepts only well-formed incoming IDs;
+        `setErrorReporter` hook (default logs nothing; vendor not chosen).
+        Covered by unit tests. Log-level configuration waits for an approved
+        env variable.
+-   [ ] T017 Add idempotency utility/table and concurrency tests.
 
 ## Phase 2 --- Destinations and discovery
 

@@ -52,7 +52,7 @@ export function createOsrmAdapter(options: OsrmAdapterOptions): RoutingProvider 
   return {
     name: "osrm",
 
-    async getRoute(origin: RoutePoint, destination: RoutePoint): Promise<RouteSummary> {
+    async getRoutes(origin: RoutePoint, destination: RoutePoint): Promise<RouteSummary[]> {
       const parsedOrigin = pointSchema.safeParse(origin);
       const parsedDestination = pointSchema.safeParse(destination);
       if (!parsedOrigin.success || !parsedDestination.success) {
@@ -65,7 +65,7 @@ export function createOsrmAdapter(options: OsrmAdapterOptions): RoutingProvider 
       const url = new URL(`/route/v1/driving/${path}`, baseUrl);
       url.searchParams.set("overview", "full");
       url.searchParams.set("geometries", "geojson");
-      url.searchParams.set("alternatives", "false");
+      url.searchParams.set("alternatives", "true");
 
       let body: unknown;
       try {
@@ -87,13 +87,11 @@ export function createOsrmAdapter(options: OsrmAdapterOptions): RoutingProvider 
         throw new RoutingUnavailableError();
       }
 
-      const [route] = parsed.data.routes;
-      if (!route) throw new RoutingUnavailableError();
-      return {
+      return parsed.data.routes.map((route) => ({
         distanceMeters: route.distance,
         durationSeconds: route.duration,
         geometry: route.geometry.coordinates,
-      };
+      }));
     },
   };
 }

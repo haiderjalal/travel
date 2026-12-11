@@ -14,7 +14,8 @@ export interface RouteSummary {
 
 export interface RoutingProvider {
   readonly name: string;
-  getRoute(origin: RoutePoint, destination: RoutePoint): Promise<RouteSummary>;
+  /** Returns the service's routes, which may include alternatives, in its own order. */
+  getRoutes(origin: RoutePoint, destination: RoutePoint): Promise<RouteSummary[]>;
 }
 
 /** Raised when a provider cannot return a usable route. The message is safe to show. */

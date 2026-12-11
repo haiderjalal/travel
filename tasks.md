@@ -93,8 +93,13 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         covered; policies for later tables are still to come.
         `tests/integration/rlsCoverage.test.ts` fails if any public table has
         RLS off, and lists every table so a new one must be added on purpose.
--   [ ] T014 Configure Storage buckets and private/public media
+-   [x] T014 Configure Storage buckets and private/public media
     policies.
+    -   Result: migration 0005 creates `public-media` (anonymous read) and
+        `private-media` (no client access), both capped at 5 MB and limited to
+        JPEG, PNG and WebP. Tested on in-process PostgreSQL in
+        `tests/integration/storageBuckets.rls.test.ts`. Signed URLs for private
+        media are built with the media tasks (T032), not here.
 -   [~] T015 Add shared rate limiter abstraction and tests.
     -   Partial: fixed-window `createRateLimiter` over a `RateLimitStore`
         interface, key builder (user ID first, then normalised IP), and
@@ -117,7 +122,12 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         `setErrorReporter` hook (default logs nothing; vendor not chosen).
         Covered by unit tests. Log-level configuration waits for an approved
         env variable.
--   [ ] T017 Add idempotency utility/table and concurrency tests.
+-   [x] T017 Add idempotency utility/table and concurrency tests.
+    -   Result: `idempotency_records` table (migration 0003) with a unique key
+        per user, the `runIdempotent` utility, and RPC functions (migration
+        0007). Integration tests cover replay, key reuse with a different
+        payload, per-user isolation, release after failure, a ten-request race
+        that runs the handler once, and client denial.
 
 ## Phase 2 --- Destinations and discovery
 

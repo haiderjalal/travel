@@ -51,6 +51,18 @@ export interface Dictionary {
   error: { title: string; body: string; retry: string };
   loading: string;
   footer: { note: string };
+  destinations: {
+    heading: string;
+    intro: string;
+    searchLabel: string;
+    searchButton: string;
+    resultsLabel: string;
+    empty: string;
+    pagination: string;
+    previous: string;
+    next: string;
+    pageStatus: string;
+  };
   routeLimitations: Record<RouteLimitation, string>;
 }
 
@@ -122,6 +134,18 @@ const en: Dictionary = {
   loading: "Loading",
   footer: {
     note: "Travel information is advisory and may be out of date. Check official sources before you travel.",
+  },
+  destinations: {
+    heading: "Destinations",
+    intro: "Browse published places in Pakistan.",
+    searchLabel: "Search destinations",
+    searchButton: "Search",
+    resultsLabel: "Destinations",
+    empty: "No destinations match your search.",
+    pagination: "Pages of destinations",
+    previous: "Previous page",
+    next: "Next page",
+    pageStatus: "Page {page} of {pages}",
   },
   routeLimitations: {
     "no-live-traffic": "Times do not include live traffic, closures or delays.",
@@ -199,6 +223,18 @@ const ur: Dictionary = {
   loading: "لوڈ ہو رہا ہے",
   footer: {
     note: "سفری معلومات صرف رہنمائی کے لیے ہیں اور پرانی ہو سکتی ہیں۔ سفر سے پہلے سرکاری ذرائع سے تصدیق کریں۔",
+  },
+  destinations: {
+    heading: "مقامات",
+    intro: "پاکستان کے شائع شدہ مقامات دیکھیں۔",
+    searchLabel: "مقامات تلاش کریں",
+    searchButton: "تلاش",
+    resultsLabel: "مقامات",
+    empty: "آپ کی تلاش سے کوئی مقام مطابقت نہیں رکھتا۔",
+    pagination: "مقامات کے صفحات",
+    previous: "پچھلا صفحہ",
+    next: "اگلا صفحہ",
+    pageStatus: "صفحہ {page} از {pages}",
   },
   routeLimitations: {
     "no-live-traffic": "اس تخمینے میں ٹریفک، بندش یا رکاوٹ کی لائیو معلومات شامل نہیں ہیں۔",

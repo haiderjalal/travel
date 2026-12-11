@@ -154,9 +154,15 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         `list_published_destinations` and `count_published_destinations`
         (migration 0008) and is called over RPC with the service-role key.
         123 tests pass, including PostgreSQL tests for visibility, pagination,
-        filters and literal `%` search. The pages
-        themselves are NOT built: they need the server database connection,
-        which is still undecided.
+        filters and literal `%` search.
+        Page built: `/[locale]/destinations` with search, pagination, an empty
+        state, a loading skeleton and English/Urdu labels (the Urdu is a draft
+        that needs review). `parseDestinationListQuery` falls back to the first
+        page for invalid parameters. The page reads through the service-role
+        RPC layer, so it needs `SUPABASE_SERVICE_ROLE_KEY` at runtime. The build
+        does not call the database, so the live page is NOT yet verified.
+        Not built: region filter in the UI, and links to destination detail
+        pages (T023). 320 tests pass.
 -   [~] T023 Build destination detail page with attractions, contact
     details and map.
     -   Partial: data layer done. `get_published_destination_detail`

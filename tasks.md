@@ -138,9 +138,23 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         filters and literal `%` search. The pages
         themselves are NOT built: they need the server database connection,
         which is still undecided.
--   [ ] T023 Build destination detail page with attractions, contact
+-   [~] T023 Build destination detail page with attractions, contact
     details and map.
--   [ ] T024 Add admin CRUD and publishing workflow for destinations.
+    -   Partial: data layer done. `get_published_destination_detail`
+        (migration 0009) returns one JSON document with coordinates, region,
+        attractions, media and tags. Drafts and unknown slugs return nothing.
+        `getPublishedDestinationDetail` validates the slug and the response
+        shape. Attractions are shown whatever their verification status, which
+        is returned so the page can label them. This is the assumption from
+        T020 still awaiting confirmation. The page and map are NOT built.
+-   [~] T024 Add admin CRUD and publishing workflow for destinations.
+    -   Partial: admin foundation done. Migration 0010 adds `user_has_role`
+        and `record_admin_audit`, both callable only by the service role.
+        `assertAdmin` is the server-side admin check, and `recordAdminAudit`
+        validates entries (flat metadata only) before appending to the
+        append-only audit log. 139 tests pass. NOT built: destination CRUD,
+        the publish/archive workflow and admin screens. Decided (ADR-0013): the
+        admin role is granted by the owner through SQL only.
 -   [ ] T025 Add image optimization, alt text and licensed-media
     metadata.
 -   [ ] T026 Add destination search tests, responsive tests and RLS

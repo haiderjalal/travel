@@ -192,7 +192,18 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 
 ## Phase 3 --- Signature Travel Journal
 
--   [ ] T030 Create trips, entries, media and collaborator schema.
+-   [~] T030 Create trips, entries, media and collaborator schema.
+    -   Partial: migration 0013 creates `trips` (visibility private, unlisted or
+        public; random share token; soft delete; date order check),
+        `trip_entries` (unique position per trip; PostGIS location with a GiST
+        index) and `trip_media` (alt text required, stored in private media).
+        Owner-only RLS: other users and anonymous visitors see nothing, including
+        entry locations, and no one can hand a trip to another user. 190 tests
+        pass. Public access (migration 0014): public trips are readable by anyone
+        with exact coordinates, as the owner decided. Unlisted trips are served
+        only by `get_shared_trip` with their token. Private trips stay owner-only.
+        NOT done: collaborators (T036), and photos on public trips, which need
+        signed URLs (T032).
 -   [ ] T031 Implement trip CRUD and visibility model
     (private/unlisted/public).
 -   [ ] T032 Implement secure photo uploads, validation and signed URLs

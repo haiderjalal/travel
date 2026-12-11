@@ -312,7 +312,14 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         Every result carries all limitations. 304 tests pass.
     -   NOT done: the rendered text. The limitation wording needs English and
         Urdu copy from you, and the preview screen depends on T022/T023.
--   [ ] T047 Add degraded-mode behavior and integration tests.
+-   [~] T047 Add degraded-mode behavior and integration tests.
+    -   Done: `withDegradation` turns a recognised outage into a degraded result
+        the UI can render, and rethrows anything else so bugs are not hidden. The
+        integration tests run the full weather chain (adapter, rate limit, cache)
+        and the routing adapter through a provider outage and recovery. A
+        cached forecast is served while the provider is down. 315 tests pass.
+    -   NOT done: the rendered degraded state, which depends on the destination
+        pages (T022/T023).
 -   [ ] T048 Decide and document commercial weather/routing terms before
     public monetized launch.
 

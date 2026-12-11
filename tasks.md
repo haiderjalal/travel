@@ -53,8 +53,11 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 -   [ ] T008 Configure Supabase local/dev project, migrations and
     generated database types.
     -   Partial: `supabase/migrations/0001_baseline.sql` (PostGIS and
-        updated_at trigger) and `supabase/seed.sql` written. NOT yet applied:
-        needs the Supabase project. Config and generated types pending.
+        updated_at trigger) and `supabase/seed.sql` written. Supabase CLI
+        config created (`supabase/config.jsonc`). The baseline migration was
+        run on embedded PostgreSQL with PostGIS 3.7 and the trigger works. NOT
+        yet applied to the Supabase project (awaiting owner go-ahead). Generated
+        types pending the project.
 
 ## Phase 1 --- Auth, database and security foundation
 

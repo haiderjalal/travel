@@ -22,7 +22,7 @@ interface CacheEntry {
 /**
  * In-process cache. Each server instance keeps its own copy, so it reduces
  * repeat calls within one instance only. A shared store is needed for a
- * fleet-wide cache (see docs/decisions.md).
+ * fleet-wide cache (see ADR-0010 in docs/decisions.md).
  */
 export function createMemoryWeatherCache(options: MemoryWeatherCacheOptions): WeatherCacheStore {
   if (!Number.isInteger(options.maxEntries) || options.maxEntries < 1) {

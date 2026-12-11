@@ -98,6 +98,11 @@ awaiting owner approval; do not treat as final), **Superseded**.
   non-commercial, so a commercial plan or self-hosting is required before a
   monetized launch.
 - **Decision needed:** Before T048.
+- **Open for owner decision (T041):**
+  - Shared cache: the current cache is per server instance. Choose a shared
+    store (for example a Postgres table) before relying on it at scale.
+  - Quota: the rate-limit window and maximum calls are required settings and
+    have no default. Set them from the provider's terms once the plan is chosen.
 
 ## ADR-0011: Supabase authentication and identity tests
 

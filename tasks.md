@@ -71,7 +71,15 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 -   [ ] T015 Add shared rate limiter abstraction and tests.
 -   [ ] T016 Add structured logging, request IDs and error monitoring
     hooks.
--   [ ] T017 Add idempotency utility/table and concurrency tests.
+-   [x] T017 Add idempotency utility/table and concurrency tests.
+    -   Result: `supabase/migrations/0003_idempotency.sql` (server-only, RLS,
+        no client grants; unique on user and key, with nulls not distinct for
+        anonymous requests). `runIdempotent` runs a handler at most once per
+        key, replays the stored response, rejects a reused key with a different
+        payload, and releases the claim if the handler fails. Ten racing
+        requests run the handler once in the test. NOT applied to any project.
+        Connecting the server to the database waits for the server-connection
+        decision (service-role key vs direct connection).
 
 ## Phase 2 --- Destinations and discovery
 

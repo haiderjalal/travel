@@ -39,8 +39,11 @@ Complete tasks in order unless a dependency is explicitly satisfied.
     -   Result: header with mobile `<details>` menu (works without JS),
         footer, Northern Escape tokens for light and dark, theme toggle that
         remembers the choice and avoids a flash on load. Contrast of every
-        token pair is tested (WCAG AA). Checked in a desktop browser only;
-        390px and 768px widths are not yet checked.
+        token pair is tested (WCAG AA). Home page complete: hero with a
+        decorative SVG silhouette (no photos yet), six feature cards marked
+        "Coming soon", and a labelled sample journal route. Checked in a
+        desktop browser and at 375px (English, Urdu, light and dark). 768px
+        is not yet checked.
 -   [x] T007 Add English/Urdu locale routing, RTL foundation and
     translation dictionaries.
     -   Result: `/en` and `/ur` routes; `/` redirects to `/en`; unknown

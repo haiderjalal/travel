@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-
 import { notFound } from "next/navigation";
 
+import { FeatureGrid } from "@/components/home/FeatureGrid";
+import { HeroSection } from "@/components/home/HeroSection";
+import { JournalPreview } from "@/components/home/JournalPreview";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isLocale } from "@/lib/i18n/locales";
 
@@ -34,17 +36,10 @@ export default async function HomePage({ params }: HomePageProps): Promise<React
   const dictionary = getDictionary(locale);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6">
-      <section className="max-w-2xl space-y-6">
-        <p className="text-sm font-medium text-text-muted">{dictionary.tagline}</p>
-        <h1 className="text-4xl font-semibold tracking-tight text-primary sm:text-5xl">
-          {dictionary.home.title}
-        </h1>
-        <p className="text-lg leading-relaxed text-text">{dictionary.home.intro}</p>
-        <p className="rounded-md border border-border bg-surface p-4 text-text-muted">
-          {dictionary.home.foundationNote}
-        </p>
-      </section>
+    <main className="flex w-full flex-1 flex-col">
+      <HeroSection dictionary={dictionary} />
+      <FeatureGrid dictionary={dictionary} />
+      <JournalPreview dictionary={dictionary} />
     </main>
   );
 }

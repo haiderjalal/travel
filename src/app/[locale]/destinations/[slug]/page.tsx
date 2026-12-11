@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AttractionList } from "@/components/destinations/AttractionList";
+import { DestinationGallery } from "@/components/destinations/DestinationGallery";
 import { getPublishedDestinationDetail, type DestinationDetail } from "@/lib/destinations/destinationDetailRepository";
 import { destinationSlugSchema } from "@/lib/destinations/listQuery";
+import { getPublicEnv } from "@/lib/env/publicEnv";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { getServerRpc } from "@/lib/supabase/serverRpc";
@@ -82,6 +84,17 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
           ))}
         </ul>
       ) : null}
+
+      <DestinationGallery
+        media={detail.media}
+        supabaseUrl={getPublicEnv().NEXT_PUBLIC_SUPABASE_URL}
+        locale={locale}
+        labels={{
+          heading: destinationDetail.photosHeading,
+          licence: destinationDetail.licence,
+          attribution: destinationDetail.attribution,
+        }}
+      />
 
       <section aria-labelledby="attractions-heading">
         <h2 id="attractions-heading" className="mb-6 text-2xl font-semibold text-primary">

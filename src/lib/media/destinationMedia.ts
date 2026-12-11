@@ -30,3 +30,12 @@ export function buildPublicMediaUrl(supabaseUrl: string, storagePath: string): s
   const base = supabaseUrl.replace(/\/+$/, "");
   return `${base}/storage/v1/object/public/${MEDIA_BUCKETS.public}/${path}`;
 }
+
+/**
+ * Like buildPublicMediaUrl, but returns null for a stored path that fails the
+ * rules, so one bad row cannot break the whole destination page.
+ */
+export function toPublicMediaUrl(supabaseUrl: string, storagePath: string): string | null {
+  const parsed = z.string().max(300).regex(STORAGE_PATH_PATTERN).safeParse(storagePath);
+  return parsed.success ? buildPublicMediaUrl(supabaseUrl, parsed.data) : null;
+}

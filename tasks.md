@@ -195,8 +195,14 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         and restricts storage paths to lowercase JPEG, PNG and WebP paths
         without traversal. `buildPublicMediaUrl` builds the public storage URL.
         `next.config.ts` allows next/image to optimise images from the Supabase
-        storage host. 160 tests pass. NOT done: uploads and the image component
-        on pages, which wait for the detail page and the admin workflow.
+        storage host. 160 tests pass.
+        Done since: the detail page shows a photo gallery (`DestinationGallery`)
+        using next/image. Each photo has its alt text (Urdu when available), licence
+        and credit. `toPublicMediaUrl` drops any stored path that fails the rules,
+        instead of breaking the page. 329 tests pass.
+        NOT done: uploads and the admin workflow for adding photos (T024). The
+        gallery needs NEXT_PUBLIC_SUPABASE_URL at build time for next/image to
+        allow the Supabase host, which is not yet verified on a deployed build.
 -   [~] T026 Add destination search tests, responsive tests and RLS
     tests.
     -   Partial: integration tests cover search by English and Urdu name,

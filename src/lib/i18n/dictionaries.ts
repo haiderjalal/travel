@@ -73,6 +73,9 @@ export interface Dictionary {
     phone: string;
     website: string;
     noAttractions: string;
+    photosHeading: string;
+    licence: string;
+    attribution: string;
   };
   routeLimitations: Record<RouteLimitation, string>;
 }
@@ -168,6 +171,9 @@ const en: Dictionary = {
     phone: "Phone",
     website: "Website",
     noAttractions: "No attractions have been added yet.",
+    photosHeading: "Photos",
+    licence: "Licence",
+    attribution: "Credit",
   },
   routeLimitations: {
     "no-live-traffic": "Times do not include live traffic, closures or delays.",
@@ -268,6 +274,9 @@ const ur: Dictionary = {
     phone: "فون",
     website: "ویب سائٹ",
     noAttractions: "ابھی تک کوئی دیکھنے کی جگہ شامل نہیں کی گئی۔",
+    photosHeading: "تصاویر",
+    licence: "لائسنس",
+    attribution: "کریڈٹ",
   },
   routeLimitations: {
     "no-live-traffic": "اس تخمینے میں ٹریفک، بندش یا رکاوٹ کی لائیو معلومات شامل نہیں ہیں۔",

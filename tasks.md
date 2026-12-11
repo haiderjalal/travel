@@ -269,8 +269,19 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         calendar dates); every failure becomes `WeatherUnavailableError`. The
         adapter takes an injected `fetch`, so tests never call the live API.
         268 tests pass. Caching, rate limits and attribution display are T041.
--   [ ] T041 Add response validation, caching, timeout, rate limit and
+-   [~] T041 Add response validation, caching, timeout, rate limit and
     attribution.
+    -   Done: response validation and timeout (T040); a cache decorator with a
+        time-to-live, rounded coordinates and a size bound, which never caches
+        failures; a rate-limit decorator over the shared limiter that refuses
+        calls over the limit with the safe error. The limit and window are
+        required settings, because the real quota is a business decision.
+        Attribution text is included in every forecast; showing it is T042.
+        285 tests pass.
+    -   NOT done: the in-memory cache is per server instance. A fleet-wide
+        cache and the production limit values need your decision (see
+        docs/decisions.md). The rate limiter is not yet wired to a shared store
+        in production.
 -   [ ] T042 Add destination weather cards and forecast detail.
 -   [ ] T043 Build map tile provider configuration and attribution
     display.

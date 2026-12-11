@@ -81,8 +81,16 @@ Complete tasks in order unless a dependency is explicitly satisfied.
     -   Partial: 12 profile RLS tests run against the real migrations on
         in-process PostgreSQL (`tests/integration/profilesRls.test.ts`). Role
         table tests wait for T012.
--   [ ] T014 Configure Storage buckets and private/public media
+-   [x] T014 Configure Storage buckets and private/public media
     policies.
+    -   Result: `supabase/migrations/0005_storage_buckets.sql` creates
+        `public-media` (public read for anyone) and `private-media` (no client
+        policy, so served only through signed URLs). Both buckets cap files at
+        5 MB and allow JPEG, PNG and WebP. Uploads go through server code only;
+        clients get no write policy. `validateImageUpload` checks size, and it
+        identifies the real type from the file signature, so a renamed file is
+        rejected. Assumption: the 5 MB limit and three image types are my
+        defaults, not confirmed requirements. NOT applied to any project.
 -   [ ] T015 Add shared rate limiter abstraction and tests.
 -   [x] T016 Add structured logging, request IDs and error monitoring
     hooks.

@@ -1,7 +1,5 @@
 import type { IdempotencyRecord } from "@/lib/idempotency/decision";
-
-/** Minimal query function so the store works with any server-side Postgres client. */
-export type SqlExecutor = (text: string, params: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
+import { invokeRpcRows, invokeRpcValue, type RpcCaller } from "@/lib/supabase/rpc";
 
 export type BeginResult =
   | { kind: "created"; id: string }
@@ -12,77 +10,66 @@ export interface BeginInput {
   key: string;
   requestHash: string;
   expiresAt: Date;
-  now: Date;
 }
 
-const RECORD_COLUMNS = `id, request_hash, status, response_status, response_body`;
+/** Row shape returned by claim_idempotency_key (migration 0007). */
+interface ClaimRow {
+  was_created: boolean;
+  record_id: string;
+  record_hash: string;
+  record_status: string;
+  record_response_status: number | null;
+  record_response_body: unknown;
+}
 
-function toRecord(row: Record<string, unknown>): IdempotencyRecord {
+function toRecord(row: ClaimRow): IdempotencyRecord {
   return {
-    id: String(row.id),
-    requestHash: String(row.request_hash),
-    status: row.status === "completed" ? "completed" : "in_progress",
-    responseStatus: row.response_status === null ? null : Number(row.response_status),
-    responseBody: row.response_body ?? null,
+    id: row.record_id,
+    requestHash: row.record_hash,
+    status: row.record_status === "completed" ? "completed" : "in_progress",
+    responseStatus: row.record_response_status,
+    responseBody: row.record_response_body ?? null,
   };
 }
 
 /**
- * Claims a key atomically. The unique constraint decides the winner, so two
- * concurrent requests with the same key cannot both create a record.
+ * Idempotency storage backed by database functions called over RPC. The claim
+ * is atomic inside the database, so concurrent requests with one key cannot
+ * both create a record.
  */
-export function createIdempotencyStore(execute: SqlExecutor): {
+export function createIdempotencyStore(rpc: RpcCaller): {
   begin(input: BeginInput): Promise<BeginResult>;
   complete(id: string, responseStatus: number, responseBody: unknown): Promise<void>;
   release(id: string): Promise<void>;
 } {
   return {
     async begin(input) {
-      // Remove an expired record for this key so the key can be claimed again.
-      await execute(
-        `delete from public.idempotency_records
-           where user_id is not distinct from $1
-             and idempotency_key = $2
-             and expires_at <= $3`,
-        [input.userId, input.key, input.now.toISOString()],
-      );
-
-      const inserted = await execute(
-        `insert into public.idempotency_records (user_id, idempotency_key, request_hash, expires_at)
-           values ($1, $2, $3, $4)
-           on conflict on constraint idempotency_records_user_key_unique do nothing
-           returning id`,
-        [input.userId, input.key, input.requestHash, input.expiresAt.toISOString()],
-      );
-      const createdId = inserted.rows[0]?.id;
-      if (createdId !== undefined) {
-        return { kind: "created", id: String(createdId) };
-      }
-
-      const existing = await execute(
-        `select ${RECORD_COLUMNS} from public.idempotency_records
-           where user_id is not distinct from $1 and idempotency_key = $2`,
-        [input.userId, input.key],
-      );
-      const row = existing.rows[0];
+      const rows = await invokeRpcRows<ClaimRow>(rpc, "claim_idempotency_key", {
+        p_user_id: input.userId,
+        p_key: input.key,
+        p_request_hash: input.requestHash,
+        p_expires_at: input.expiresAt.toISOString(),
+      });
+      const row = rows[0];
       if (row === undefined) {
-        throw new Error("Idempotency record vanished between insert and read.");
+        throw new Error("Idempotency claim returned no record.");
+      }
+      if (row.was_created) {
+        return { kind: "created", id: row.record_id };
       }
       return { kind: "existing", record: toRecord(row) };
     },
 
     async complete(id, responseStatus, responseBody) {
-      await execute(
-        `update public.idempotency_records
-           set status = 'completed', response_status = $2, response_body = $3::jsonb
-           where id = $1 and status = 'in_progress'`,
-        [id, responseStatus, JSON.stringify(responseBody ?? null)],
-      );
+      await invokeRpcValue<boolean>(rpc, "complete_idempotency_key", {
+        p_id: id,
+        p_response_status: responseStatus,
+        p_response_body: responseBody ?? null,
+      });
     },
 
     async release(id) {
-      // Lets a client retry after a failure. Only in-progress rows may be removed.
-      await execute(`delete from public.idempotency_records where id = $1 and status = 'in_progress'`, [id]);
+      await invokeRpcValue<boolean>(rpc, "release_idempotency_key", { p_id: id });
     },
   };
 }

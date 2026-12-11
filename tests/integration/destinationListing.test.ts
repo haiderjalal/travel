@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createDestinationRepository } from "@/lib/destinations/destinationRepository";
 import { destinationListQuerySchema } from "@/lib/destinations/listQuery";
+import { createPgliteRpc } from "../helpers/pgliteRpc";
 
 const MIGRATIONS_DIR = join(process.cwd(), "supabase", "migrations");
 const POINT = "SRID=4326;POINT(74.6553 36.3167)";
@@ -25,6 +26,8 @@ beforeAll(async () => {
   `);
   await db.exec(readFileSync(join(MIGRATIONS_DIR, "0001_baseline.sql"), "utf8"));
   await db.exec(readFileSync(join(MIGRATIONS_DIR, "0006_destinations.sql"), "utf8"));
+  await db.exec("do $$ begin if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if; end $$;");
+  await db.exec(readFileSync(join(MIGRATIONS_DIR, "0008_destination_functions.sql"), "utf8"));
   await db.exec(`
     insert into public.regions (id, slug, name_en, region_type) values
       ('00000000-0000-4000-8000-0000000000e1', 'gilgit-baltistan', 'Gilgit-Baltistan', 'province'),
@@ -54,7 +57,7 @@ afterAll(async () => {
 });
 
 const repository = (): ReturnType<typeof createDestinationRepository> =>
-  createDestinationRepository((text, params) => db.query(text, params));
+  createDestinationRepository(createPgliteRpc(db));
 
 describe("destination listing", () => {
   it("returns only published destinations", async () => {
@@ -98,5 +101,19 @@ describe("destination listing", () => {
   it("does not return draft destinations even when they match the search", async () => {
     const result = await repository().listPublished(destinationListQuerySchema.parse({ q: "Hidden" }));
     expect(result.items).toEqual([]);
+  });
+});
+
+describe("destination listing functions are server-only", () => {
+  it("denies anonymous visitors the right to call the listing function", async () => {
+    const outcome = await db
+      .transaction(async (tx) => {
+        await tx.exec("set local role anon");
+        return tx.query("select * from public.list_published_destinations(null, null, 12, 0)");
+      })
+      .then(() => "allowed")
+      .catch((error: Error) => error.message);
+
+    expect(outcome).toMatch(/permission denied/);
   });
 });

@@ -40,7 +40,6 @@ export async function runIdempotent(input: RunIdempotentInput): Promise<Idempote
     userId: input.userId,
     key: input.key,
     requestHash: input.requestHash,
-    now: current,
     expiresAt: new Date(current.getTime() + (input.ttlMs ?? DEFAULT_TTL_MS)),
   });
 

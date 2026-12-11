@@ -1,7 +1,5 @@
 import { escapeLikePattern, type DestinationListQuery } from "@/lib/destinations/listQuery";
-
-/** Minimal query function, matching the one used by the idempotency store. */
-export type SqlExecutor = (text: string, params: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
+import { invokeRpcRows, invokeRpcValue, type RpcCaller } from "@/lib/supabase/rpc";
 
 export interface DestinationSummary {
   id: string;
@@ -20,52 +18,58 @@ export interface DestinationListResult {
   hasNextPage: boolean;
 }
 
-/** Only published destinations are ever returned; RLS enforces the same rule in the database. */
-const FILTER_SQL = `
-  from public.destinations d
-  join public.regions r on r.id = d.region_id
-  where d.status = 'published'
-    and ($1::text is null or d.name_en ilike $1 escape '\\' or d.name_ur ilike $1 escape '\\')
-    and ($2::text is null or r.slug = $2)
-`;
+/** Row shape returned by list_published_destinations (migration 0008). */
+interface ListRow {
+  destination_id: string;
+  slug: string;
+  name_en: string;
+  name_ur: string | null;
+  region_slug: string;
+  region_name_en: string;
+}
 
-function toSummary(row: Record<string, unknown>): DestinationSummary {
+function toSummary(row: ListRow): DestinationSummary {
   return {
-    id: String(row.id),
-    slug: String(row.slug),
-    nameEn: String(row.name_en),
-    nameUr: row.name_ur === null ? null : String(row.name_ur),
-    regionSlug: String(row.region_slug),
-    regionNameEn: String(row.region_name_en),
+    id: row.destination_id,
+    slug: row.slug,
+    nameEn: row.name_en,
+    nameUr: row.name_ur,
+    regionSlug: row.region_slug,
+    regionNameEn: row.region_name_en,
   };
 }
 
-export function createDestinationRepository(execute: SqlExecutor): {
+/**
+ * Lists published destinations through database functions. The published-only
+ * rule lives in SQL, so the service role cannot return drafts by accident.
+ */
+export function createDestinationRepository(rpc: RpcCaller): {
   listPublished(query: DestinationListQuery): Promise<DestinationListResult>;
 } {
   return {
     async listPublished(query) {
-      const pattern = query.q === undefined ? null : `%${escapeLikePattern(query.q)}%`;
-      const region = query.region ?? null;
+      const filters = {
+        p_query: query.q === undefined ? null : `%${escapeLikePattern(query.q)}%`,
+        p_region_slug: query.region ?? null,
+      };
       const offset = (query.page - 1) * query.pageSize;
 
-      const countResult = await execute(`select count(*) as total ${FILTER_SQL}`, [pattern, region]);
-      const total = Number(countResult.rows[0]?.total ?? 0);
+      const [rows, total] = await Promise.all([
+        invokeRpcRows<ListRow>(rpc, "list_published_destinations", {
+          ...filters,
+          p_page_size: query.pageSize,
+          p_offset: offset,
+        }),
+        invokeRpcValue<number | string>(rpc, "count_published_destinations", filters),
+      ]);
 
-      const pageResult = await execute(
-        `select d.id, d.slug, d.name_en, d.name_ur, r.slug as region_slug, r.name_en as region_name_en
-         ${FILTER_SQL}
-         order by d.name_en, d.slug
-         limit $3 offset $4`,
-        [pattern, region, query.pageSize, offset],
-      );
-
+      const totalCount = Number(total);
       return {
-        items: pageResult.rows.map(toSummary),
-        total,
+        items: rows.map(toSummary),
+        total: totalCount,
         page: query.page,
         pageSize: query.pageSize,
-        hasNextPage: offset + query.pageSize < total,
+        hasNextPage: offset + query.pageSize < totalCount,
       };
     },
   };

@@ -304,8 +304,14 @@ Complete tasks in order unless a dependency is explicitly satisfied.
     -   NOT done: the preview screen, and the route-selection API route. Both
         depend on the destination pages (T022/T023) and on the routing service
         decision (T044).
--   [ ] T046 Show distance, duration, route timestamp and limitations
+-   [~] T046 Show distance, duration, route timestamp and limitations
     (no live traffic unless supplied).
+    -   Done: `describeRoute` gives distance (0.1 km), duration (hours and
+        minutes), the ISO time the estimate was made, and the limitation keys
+        `no-live-traffic`, `estimate-only` and `road-conditions-not-checked`.
+        Every result carries all limitations. 304 tests pass.
+    -   NOT done: the rendered text. The limitation wording needs English and
+        Urdu copy from you, and the preview screen depends on T022/T023.
 -   [ ] T047 Add degraded-mode behavior and integration tests.
 -   [ ] T048 Decide and document commercial weather/routing terms before
     public monetized launch.

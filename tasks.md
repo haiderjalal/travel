@@ -204,8 +204,15 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         only by `get_shared_trip` with their token. Private trips stay owner-only.
         NOT done: collaborators (T036), and photos on public trips, which need
         signed URLs (T032).
--   [ ] T031 Implement trip CRUD and visibility model
+-   [~] T031 Implement trip CRUD and visibility model
     (private/unlisted/public).
+    -   Partial: `createTripSchema` and `updateTripSchema` (`src/lib/validations/trip.ts`)
+        validate titles, dates and visibility, check date order, and are strict,
+        so the client cannot set the owner or share token. 211 tests pass.
+        NOT done: the CRUD service and repository, and the UI. Ownership and
+        visibility are already enforced by the database (migrations 0013 and
+        0014), so the CRUD layer must use the signed-in user's session, not the
+        service role. That design is to be confirmed before building it.
 -   [ ] T032 Implement secure photo uploads, validation and signed URLs
     for private media.
 -   [ ] T033 Build trip editor: story, dates, locations, photos and

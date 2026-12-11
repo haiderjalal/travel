@@ -256,7 +256,13 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 
 ## Phase 4 --- Weather and road routing
 
--   [ ] T040 Build WeatherProvider interface and Open-Meteo adapter.
+-   [x] T040 Build WeatherProvider interface and Open-Meteo adapter.
+    -   `WeatherProvider` interface and `createOpenMeteoAdapter`. Coordinates and
+        day count are validated before the call; requests time out after 5 s; the
+        response is validated with Zod (including matching array lengths and real
+        calendar dates); every failure becomes `WeatherUnavailableError`. The
+        adapter takes an injected `fetch`, so tests never call the live API.
+        268 tests pass. Caching, rate limits and attribution display are T041.
 -   [ ] T041 Add response validation, caching, timeout, rate limit and
     attribution.
 -   [ ] T042 Add destination weather cards and forecast detail.

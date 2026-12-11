@@ -216,8 +216,18 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         NOT verified: the repository's PostgREST calls, which the unit tests
         don't exercise. They need a real Supabase test project. NOT done: soft
         delete (T037), and the editing screens.
--   [ ] T032 Implement secure photo uploads, validation and signed URLs
+-   [~] T032 Implement secure photo uploads, validation and signed URLs
     for private media.
+    -   Partial (direct browser upload, chosen by owner): migration 0016
+        stores objects under `<trip_id>/` in `private-media`. Only the trip's
+        owner can upload, read or delete there, and only for a live trip. A
+        photo record must point at an uploaded object in its own trip's folder.
+        `buildTripPhotoPath` gives each file a random name. 258 tests pass.
+        BLOCKERS before any photo is shown: (1) no byte-level check of the real
+        file type and size yet, so an uploaded file is stored unverified; a
+        verification step must run before a photo is displayed; (2) signed-URL
+        viewing, the upload UI and the photo clean-up on delete are not built;
+        (3) migration 0016 not yet applied to Supabase (needs owner go-ahead).
 -   [ ] T033 Build trip editor: story, dates, locations, photos and
     entry ordering.
 -   [ ] T034 Build interactive map with ordered pins and connected

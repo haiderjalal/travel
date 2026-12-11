@@ -171,7 +171,16 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         `getPublishedDestinationDetail` validates the slug and the response
         shape. Attractions are shown whatever their verification status, which
         is returned so the page can label them. This is the assumption from
-        T020 still awaiting confirmation. The page and map are NOT built.
+        T020 still awaiting confirmation.
+    -   Page built: `/[locale]/destinations/[slug]` with name, region, description,
+        tags and attractions. Each attraction says in words whether it is verified.
+        Website links render only for http or https addresses (`toSafeExternalUrl`),
+        so a stored `javascript:` address is never a link. Unknown or unpublished
+        slugs return the not-found page. Listing cards now link here. 326 tests pass.
+    -   NOT built: the map (blocked on the tile provider decision, T043), media
+        images (needs the public media URL configured at runtime), and opening
+        hours (the stored format is not yet decided). The live page is NOT yet
+        verified against the database (see T022).
 -   [~] T024 Add admin CRUD and publishing workflow for destinations.
     -   Partial: admin foundation done. Migration 0010 adds `user_has_role`
         and `record_admin_audit`, both callable only by the service role.

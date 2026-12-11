@@ -63,6 +63,17 @@ export interface Dictionary {
     next: string;
     pageStatus: string;
   };
+  destinationDetail: {
+    backToList: string;
+    regionLabel: string;
+    tagsLabel: string;
+    attractionsHeading: string;
+    verified: string;
+    unverified: string;
+    phone: string;
+    website: string;
+    noAttractions: string;
+  };
   routeLimitations: Record<RouteLimitation, string>;
 }
 
@@ -146,6 +157,17 @@ const en: Dictionary = {
     previous: "Previous page",
     next: "Next page",
     pageStatus: "Page {page} of {pages}",
+  },
+  destinationDetail: {
+    backToList: "Back to destinations",
+    regionLabel: "Region",
+    tagsLabel: "Tags",
+    attractionsHeading: "Attractions",
+    verified: "Verified",
+    unverified: "Not yet verified by our team",
+    phone: "Phone",
+    website: "Website",
+    noAttractions: "No attractions have been added yet.",
   },
   routeLimitations: {
     "no-live-traffic": "Times do not include live traffic, closures or delays.",
@@ -235,6 +257,17 @@ const ur: Dictionary = {
     previous: "پچھلا صفحہ",
     next: "اگلا صفحہ",
     pageStatus: "صفحہ {page} از {pages}",
+  },
+  destinationDetail: {
+    backToList: "مقامات کی فہرست پر واپس",
+    regionLabel: "علاقہ",
+    tagsLabel: "ٹیگز",
+    attractionsHeading: "دیکھنے کی جگہیں",
+    verified: "تصدیق شدہ",
+    unverified: "ہماری ٹیم نے ابھی تصدیق نہیں کی",
+    phone: "فون",
+    website: "ویب سائٹ",
+    noAttractions: "ابھی تک کوئی دیکھنے کی جگہ شامل نہیں کی گئی۔",
   },
   routeLimitations: {
     "no-live-traffic": "اس تخمینے میں ٹریفک، بندش یا رکاوٹ کی لائیو معلومات شامل نہیں ہیں۔",

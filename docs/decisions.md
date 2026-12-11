@@ -77,6 +77,10 @@ awaiting owner approval; do not treat as final), **Superseded**.
   `RateLimiter` interface. In-memory counters are not used because serverless
   instances do not share memory.
 - **Decision needed:** Before T015.
+- **Interim (not yet approved by the owner):** T015 uses a Postgres-backed
+  shared store (migration 0011, `increment_rate_limit_counter`) so no new vendor
+  is added. It counts correctly across instances. Expired rows are not yet
+  removed. Approving or replacing this choice is still the owner's decision.
 
 ## ADR-0009: Email
 

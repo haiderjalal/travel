@@ -1,33 +1,21 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
-import { PGlite } from "@electric-sql/pglite";
-import { postgis } from "@electric-sql/pglite-postgis";
+import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createDestinationRepository } from "@/lib/destinations/destinationRepository";
 import { destinationListQuerySchema } from "@/lib/destinations/listQuery";
+import { createDestinationDatabase } from "../helpers/destinationDatabase";
 import { createPgliteRpc } from "../helpers/pgliteRpc";
 
-const MIGRATIONS_DIR = join(process.cwd(), "supabase", "migrations");
 const POINT = "SRID=4326;POINT(74.6553 36.3167)";
 
 let db: PGlite;
 
 beforeAll(async () => {
-  db = await PGlite.create({ extensions: { postgis } });
-  await db.exec("create schema if not exists extensions;");
-  await db.exec(`
-    do $$ begin
-      if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
-      if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
-    end $$;
-    grant usage on schema public to anon, authenticated;
-  `);
-  await db.exec(readFileSync(join(MIGRATIONS_DIR, "0001_baseline.sql"), "utf8"));
-  await db.exec(readFileSync(join(MIGRATIONS_DIR, "0006_destinations.sql"), "utf8"));
-  await db.exec("do $$ begin if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if; end $$;");
-  await db.exec(readFileSync(join(MIGRATIONS_DIR, "0008_destination_functions.sql"), "utf8"));
+  db = await createDestinationDatabase([
+    "0001_baseline.sql",
+    "0006_destinations.sql",
+    "0008_destination_functions.sql",
+  ]);
   await db.exec(`
     insert into public.regions (id, slug, name_en, region_type) values
       ('00000000-0000-4000-8000-0000000000e1', 'gilgit-baltistan', 'Gilgit-Baltistan', 'province'),

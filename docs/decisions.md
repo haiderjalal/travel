@@ -120,8 +120,9 @@ awaiting owner approval; do not treat as final), **Superseded**.
     since they still protect any client that uses the publishable key.
   - The key works through Supabase's REST API, not raw SQL. Repositories that
     use raw SQL (the idempotency store and the destination listing) must be
-    rewritten for the REST client, and any atomic step, such as claiming an
-    idempotency key, needs a Postgres function called over RPC. Those rewrites
-    are still to do.
+    rewritten for the REST client. Done: the idempotency claim and the
+    destination listing now run as Postgres functions (migrations 0007 and 0008)
+    called over RPC through `src/lib/supabase/rpc.ts`. Those functions are
+    executable only by the service role.
   - Tests run the SQL against in-process PostgreSQL, so they do not cover the
     REST layer. A contract test against a real Supabase project is still needed.

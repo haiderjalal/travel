@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createIdempotencyStore } from "@/lib/idempotency/idempotencyStore";
 import { hashRequest } from "@/lib/idempotency/requestHash";
+import { createPgliteRpc } from "../helpers/pgliteRpc";
 import { runIdempotent, type IdempotentOutcome } from "@/lib/idempotency/runIdempotent";
 
 /**
@@ -31,6 +32,9 @@ beforeAll(async () => {
   await db.exec("create schema if not exists auth; create table auth.users (id uuid primary key);");
   await db.exec(readFileSync(join(MIGRATIONS_DIR, "0001_baseline.sql"), "utf8"));
   await db.exec(readFileSync(join(MIGRATIONS_DIR, "0003_idempotency.sql"), "utf8"));
+  // Supabase provides service_role; the function grants need it to exist first.
+  await db.exec("do $$ begin if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if; end $$;");
+  await db.exec(readFileSync(join(MIGRATIONS_DIR, "0007_idempotency_functions.sql"), "utf8"));
   await db.exec(`insert into auth.users (id) values ('${USER_A}'), ('${USER_B}');`);
   await db.exec("grant usage on schema public to anon, authenticated;");
 }, 120_000);
@@ -43,8 +47,7 @@ beforeEach(async () => {
   await db.exec("delete from public.idempotency_records;");
 });
 
-const store = (): ReturnType<typeof createIdempotencyStore> =>
-  createIdempotencyStore((text, params) => db.query(text, params));
+const store = (): ReturnType<typeof createIdempotencyStore> => createIdempotencyStore(createPgliteRpc(db));
 
 function runFor(
   userId: string | null,
@@ -152,6 +155,22 @@ describe("runIdempotent against PostgreSQL", () => {
       .transaction(async (tx) => {
         await tx.exec("set local role authenticated");
         return tx.query("select id from public.idempotency_records");
+      })
+      .then(() => "allowed")
+      .catch((error: Error) => error.message);
+
+    expect(outcome).toMatch(/permission denied/);
+  });
+});
+
+describe("idempotency functions are server-only", () => {
+  it("denies a signed-in client the right to call the claim function", async () => {
+    const outcome = await db
+      .transaction(async (tx) => {
+        await tx.exec("set local role authenticated");
+        return tx.query(
+          "select * from public.claim_idempotency_key(null, 'some-key-1', repeat('a', 64), now() + interval '1 day')",
+        );
       })
       .then(() => "allowed")
       .catch((error: Error) => error.message);

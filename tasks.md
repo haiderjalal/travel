@@ -131,8 +131,11 @@ Complete tasks in order unless a dependency is explicitly satisfied.
         page size (max 48) and validates the region slug and search text.
         `createDestinationRepository.listPublished` returns published
         destinations only, with search (LIKE wildcards escaped), region filter,
-        name ordering and pagination. 118 tests pass, including PostgreSQL tests
-        for visibility, pagination, filters and literal `%` search. The pages
+        name ordering and pagination. The query runs in the database as
+        `list_published_destinations` and `count_published_destinations`
+        (migration 0008) and is called over RPC with the service-role key.
+        123 tests pass, including PostgreSQL tests for visibility, pagination,
+        filters and literal `%` search. The pages
         themselves are NOT built: they need the server database connection,
         which is still undecided.
 -   [ ] T023 Build destination detail page with attractions, contact

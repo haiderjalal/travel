@@ -112,8 +112,17 @@ Complete tasks in order unless a dependency is explicitly satisfied.
 
 ## Phase 2 --- Destinations and discovery
 
--   [ ] T020 Create regions, destinations, attractions, tags and media
+-   [x] T020 Create regions, destinations, attractions, tags and media
     schema.
+    -   Result: `supabase/migrations/0006_destinations.sql`. PostGIS locations
+        with GiST indexes; destinations have draft, published and archived status,
+        and a published destination must have a publish time. Every image needs
+        alt text and a licence. Public visitors see only published destinations
+        and their attractions, media and tags. Clients cannot write. Tested
+        on in-process PostgreSQL. NOT applied to any project. Assumptions to
+        confirm: region types (country, province, district, area), and attractions
+        are shown publicly whatever their verification status (the status is
+        returned so the UI can label it).
 -   [ ] T021 Add seed data for a small curated Pakistan destination set
     with verified source metadata.
 -   [ ] T022 Build destination listing/search/filter pages with
